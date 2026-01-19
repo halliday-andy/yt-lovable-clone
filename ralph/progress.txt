@@ -46,8 +46,8 @@
 ## ✅ PHASE 3 COMPLETE! (5/5 tasks - 100%)
 
 ## Phase 4: Export & Polish (16 tasks)
-[ ] P4-001 - Implement saved clips storage (medium)
-[ ] P4-002 - Build saved clips page (medium)
+[X] P4-001 - Implement saved clips storage (medium)
+[X] P4-002 - Build saved clips page (medium)
 [ ] P4-003 - Build Ghost Editor core (high)
 [ ] P4-004 - Implement trim slider component (high)
 [ ] P4-005 - Implement conform engine (high)
