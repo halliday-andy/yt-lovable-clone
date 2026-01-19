@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { SearchBar } from '@/components/search/SearchBar';
 import { FilterPanel } from '@/components/search/FilterPanel';
 import { SearchResults } from '@/components/search/SearchResults';
-import { useSearch, type SearchFilters } from '@/hooks/use-search';
+import { PreviewModal } from '@/components/search/PreviewModal';
+import { useSearch, type SearchFilters, type AtomResult } from '@/hooks/use-search';
 import { Button } from '@/components/ui/button';
 import { SlidersHorizontal } from 'lucide-react';
 
@@ -13,6 +14,7 @@ export default function SearchPage() {
   const [filters, setFilters] = useState<SearchFilters>({});
   const [showFilters, setShowFilters] = useState(false);
   const [lastQuery, setLastQuery] = useState('');
+  const [previewAtom, setPreviewAtom] = useState<AtomResult | null>(null);
 
   const handleSearch = (query: string) => {
     setLastQuery(query);
@@ -80,8 +82,10 @@ export default function SearchPage() {
           <SearchResults
             results={results}
             onAtomClick={(atomId) => {
-              // TODO: Open preview modal (P3-005)
-              console.log('Open atom:', atomId);
+              const atom = results.results.find(a => a.id === atomId);
+              if (atom) {
+                setPreviewAtom(atom);
+              }
             }}
           />
         </div>
@@ -93,6 +97,13 @@ export default function SearchPage() {
           <p>Enter a search query to find moments in your videos</p>
         </div>
       )}
+
+      {/* Preview Modal */}
+      <PreviewModal
+        atom={previewAtom}
+        isOpen={previewAtom !== null}
+        onClose={() => setPreviewAtom(null)}
+      />
     </div>
   );
 }
