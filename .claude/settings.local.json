@@ -34,7 +34,11 @@
       "Bash(node check-db.mjs:*)",
       "Bash(node run-migrations.mjs:*)",
       "Bash(start infinite-cinema/SETUP_DATABASE.html)",
-      "Bash(ffmpeg:*)"
+      "Bash(ffmpeg:*)",
+      "Bash(lsof:*)",
+      "Bash(xargs kill -9)",
+      "Bash(npm run type-check:*)",
+      "Bash(./node_modules/.bin/tsc:*)"
     ]
   }
 }
