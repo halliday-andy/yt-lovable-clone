@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { generateProxy, getVideoMetadata, createTempDir, cleanupTempDir, checkFFmpegAvailable } from './ffmpeg';
+import { downloadMasterFromS3 } from '@/lib/storage/master-storage';
 import { promises as fs } from 'fs';
 import path from 'path';
 
@@ -171,6 +172,46 @@ export async function generateProxyFromStorage(
     await fs.writeFile(masterFilePath, masterBuffer);
 
     // Generate proxy
+    const result = await generateAndUploadProxy(videoId, userId, masterFilePath);
+
+    // Cleanup
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+
+    return result;
+  } catch (error) {
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Generate proxy from S3 master file
+ * Downloads master from S3, generates proxy, uploads proxy to Supabase
+ * @param videoId Video ID
+ * @param userId User ID
+ * @param s3MasterKey S3 key for master file
+ */
+export async function generateProxyFromS3(
+  videoId: string,
+  userId: string,
+  s3MasterKey: string
+): Promise<ProxyGenerationResult> {
+  let tempDir: string | null = null;
+
+  try {
+    // Create temp directory
+    tempDir = await createTempDir(`s3-master-download-${videoId}`);
+    const masterFilePath = path.join(tempDir, 'master.mp4');
+
+    // Download master from S3
+    const masterBuffer = await downloadMasterFromS3(s3MasterKey);
+    await fs.writeFile(masterFilePath, masterBuffer);
+
+    // Generate proxy and upload to Supabase
     const result = await generateAndUploadProxy(videoId, userId, masterFilePath);
 
     // Cleanup

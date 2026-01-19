@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { generateProxyFromStorage } from './proxy-generator';
+import { generateProxyFromS3 } from './proxy-generator';
 import { downloadAndTranscribe } from './transcription';
 import { segmentVideo } from './segmentation';
 import { atomizeVideo } from './atomization';
@@ -61,10 +61,11 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
       throw new Error(`Video not found: ${videoError?.message}`);
     }
 
-    // STEP 1: Generate proxy (480p)
-    console.log(`📹 STEP 1/6: Generating 480p proxy...`);
+    // STEP 1: Generate proxy (480p) from S3 master
+    console.log(`📹 STEP 1/6: Generating 480p proxy from S3 master...`);
     try {
-      await generateProxyFromStorage(videoId, userId, video.supabase_proxy_path);
+      // Download master from S3, generate proxy, upload to Supabase
+      await generateProxyFromS3(videoId, userId, video.s3_master_key);
       result.steps.proxy = true;
       console.log(`✅ Proxy generation complete\n`);
     } catch (error) {

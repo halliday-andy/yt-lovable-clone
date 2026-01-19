@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { uploadVideoToStorage } from '@/lib/storage/supabase-storage';
 import { uploadMasterBufferToS3 } from '@/lib/storage/master-storage';
 
 export const runtime = 'nodejs';
@@ -108,19 +107,13 @@ export async function POST(request: NextRequest) {
         youtube_url: metadata.youtube_url,
       });
 
-      // Also upload to Supabase Storage temporarily for proxy generation
-      const supabaseResult = await uploadVideoToStorage({
-        file,
-        userId: user.id,
-        videoId: videoRecord.id,
-      });
-
-      // Update video record with storage paths
+      // Update video record with S3 path
+      // Note: Proxy will be generated later during processing pipeline
       const { error: updateError } = await supabase
         .from('videos')
         .update({
           s3_master_key: s3Result.s3Key, // S3 path for master
-          supabase_proxy_path: supabaseResult.path, // Supabase path for temporary access
+          // supabase_proxy_path will be set during proxy generation in processing pipeline
         })
         .eq('id', videoRecord.id);
 
