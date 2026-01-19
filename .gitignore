@@ -1,0 +1,24 @@
+# Temporary files
+tmpclaude-*
+nul
+*.ps1
+
+# Infinite Cinema - track all source files but exclude git and build artifacts
+infinite-cinema/.git/
+infinite-cinema/node_modules/
+infinite-cinema/.next/
+infinite-cinema/.env.local
+infinite-cinema/tsconfig.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Temp directories
+.tmp.*

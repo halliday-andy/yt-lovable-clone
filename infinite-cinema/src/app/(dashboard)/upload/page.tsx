@@ -1,0 +1,121 @@
+'use client';
+
+import { useState } from 'react';
+import { DropZone } from '@/components/upload/drop-zone';
+import { MetadataForm } from '@/components/upload/metadata-form';
+import { UploadProgress } from '@/components/upload/upload-progress';
+import { useUpload } from '@/hooks/use-upload';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+export type VideoMetadata = {
+  youtube_url: string;
+  youtube_channel_id: string;
+  publish_date: string;
+  title: string;
+  description?: string;
+};
+
+export default function UploadPage() {
+  const [file, setFile] = useState<File | null>(null);
+  const [metadata, setMetadata] = useState<VideoMetadata>({
+    youtube_url: '',
+    youtube_channel_id: '',
+    publish_date: '',
+    title: '',
+    description: '',
+  });
+
+  const { upload, progress, isUploading, error } = useUpload();
+
+  const handleFileSelect = (selectedFile: File | null) => {
+    setFile(selectedFile);
+  };
+
+  const handleMetadataChange = (field: keyof VideoMetadata, value: string) => {
+    setMetadata((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleSubmit = async () => {
+    if (!file) return;
+
+    await upload(file, metadata);
+  };
+
+  const canSubmit = file && metadata.youtube_url && metadata.youtube_channel_id &&
+                    metadata.publish_date && metadata.title && !isUploading;
+
+  return (
+    <div className="container max-w-4xl py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold tracking-tight">Upload Video</h1>
+        <p className="text-muted-foreground mt-2">
+          Upload a video file and provide metadata to begin processing
+        </p>
+      </div>
+
+      <div className="space-y-6">
+        {/* File Upload Section */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Video File</CardTitle>
+            <CardDescription>
+              Select or drag and drop an MP4 file (max 10GB)
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <DropZone
+              onFileSelect={handleFileSelect}
+              selectedFile={file}
+              disabled={isUploading}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Metadata Form */}
+        {file && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Video Metadata</CardTitle>
+              <CardDescription>
+                Provide information about this video
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <MetadataForm
+                metadata={metadata}
+                onChange={handleMetadataChange}
+                onSubmit={handleSubmit}
+                canSubmit={!!canSubmit}
+                disabled={isUploading}
+              />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Upload Progress */}
+        {isUploading && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Upload Progress</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <UploadProgress progress={progress} fileName={file?.name} />
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Error Display */}
+        {error && (
+          <Card className="border-destructive">
+            <CardHeader>
+              <CardTitle className="text-destructive">Upload Error</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-destructive">{error}</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}

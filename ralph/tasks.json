@@ -1,0 +1,1045 @@
+{
+  "project": "Infinite Cinema",
+  "version": "1.0",
+  "last_updated": "2025-01-17",
+  "phases": [
+    {
+      "id": "phase-1",
+      "name": "Foundation",
+      "description": "Core infrastructure, auth, and basic UI"
+    },
+    {
+      "id": "phase-2",
+      "name": "Processing Pipeline",
+      "description": "Video processing, transcription, and AI analysis"
+    },
+    {
+      "id": "phase-3",
+      "name": "Search & Discovery",
+      "description": "Semantic search and query processing"
+    },
+    {
+      "id": "phase-4",
+      "name": "Export & Polish",
+      "description": "Ghost Editor, clip export, and UI refinement"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "P1-001",
+      "phase": "phase-1",
+      "priority": 1,
+      "title": "Initialize Next.js 14 project with TypeScript",
+      "description": "Create Next.js 14 app with App Router, TypeScript strict mode, and base configuration",
+      "acceptance_criteria": [
+        "Next.js 14 project created with App Router",
+        "TypeScript strict mode enabled",
+        "ESLint configured",
+        "Tailwind CSS installed and configured",
+        "Project runs with npm run dev"
+      ],
+      "files_to_create": [
+        "package.json",
+        "tsconfig.json",
+        "tailwind.config.js",
+        "next.config.js",
+        "app/layout.tsx",
+        "app/page.tsx"
+      ],
+      "depends_on": [],
+      "estimated_complexity": "low",
+      "passes": false
+    },
+    {
+      "id": "P1-002",
+      "phase": "phase-1",
+      "priority": 2,
+      "title": "Install and configure shadcn/ui",
+      "description": "Set up shadcn/ui component library with dark theme as default",
+      "acceptance_criteria": [
+        "shadcn/ui initialized",
+        "Dark theme configured as default",
+        "Base components installed (Button, Card, Input, etc.)",
+        "CSS variables set up for theming",
+        "Teal accent color (#14b8a6) configured"
+      ],
+      "files_to_create": [
+        "components/ui/button.tsx",
+        "components/ui/card.tsx",
+        "components/ui/input.tsx",
+        "lib/utils.ts",
+        "components.json"
+      ],
+      "depends_on": ["P1-001"],
+      "estimated_complexity": "low",
+      "passes": false
+    },
+    {
+      "id": "P1-003",
+      "phase": "phase-1",
+      "priority": 3,
+      "title": "Configure Supabase client",
+      "description": "Set up Supabase client for both server and client components",
+      "acceptance_criteria": [
+        "Supabase client configured for server components",
+        "Supabase client configured for client components",
+        "Environment variables template created",
+        "TypeScript types generated from schema"
+      ],
+      "files_to_create": [
+        "lib/supabase/client.ts",
+        "lib/supabase/server.ts",
+        "lib/supabase/middleware.ts",
+        ".env.example",
+        "lib/types/database.ts"
+      ],
+      "depends_on": ["P1-001"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-004",
+      "phase": "phase-1",
+      "priority": 4,
+      "title": "Implement authentication pages",
+      "description": "Create login, signup, and password reset pages using Supabase Auth",
+      "acceptance_criteria": [
+        "Login page with email/password form",
+        "Signup page with email/password form",
+        "Password reset flow implemented",
+        "Form validation with error messages",
+        "Redirect to dashboard after successful auth"
+      ],
+      "files_to_create": [
+        "app/(auth)/login/page.tsx",
+        "app/(auth)/signup/page.tsx",
+        "app/(auth)/reset-password/page.tsx",
+        "components/auth/LoginForm.tsx",
+        "components/auth/SignupForm.tsx"
+      ],
+      "depends_on": ["P1-002", "P1-003"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-005",
+      "phase": "phase-1",
+      "priority": 5,
+      "title": "Implement auth middleware and protected routes",
+      "description": "Set up middleware to protect dashboard routes and redirect unauthenticated users",
+      "acceptance_criteria": [
+        "Middleware checks authentication on protected routes",
+        "Unauthenticated users redirected to login",
+        "Session refresh handled automatically",
+        "Auth state available in components via hook"
+      ],
+      "files_to_create": [
+        "middleware.ts",
+        "lib/hooks/useAuth.ts",
+        "components/auth/AuthProvider.tsx"
+      ],
+      "depends_on": ["P1-004"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-006",
+      "phase": "phase-1",
+      "priority": 6,
+      "title": "Create database migration files",
+      "description": "Generate SQL migration files from docs/01_DATABASE_SCHEMA.md",
+      "acceptance_criteria": [
+        "All tables created per schema spec",
+        "RLS policies implemented",
+        "Indexes created",
+        "pgvector extension enabled",
+        "Migration files organized in supabase/migrations/"
+      ],
+      "files_to_create": [
+        "supabase/migrations/001_initial_schema.sql",
+        "supabase/migrations/002_rls_policies.sql",
+        "supabase/migrations/003_indexes.sql"
+      ],
+      "reference_docs": ["docs/01_DATABASE_SCHEMA.md"],
+      "depends_on": ["P1-003"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-007",
+      "phase": "phase-1",
+      "priority": 7,
+      "title": "Build dashboard layout and navigation",
+      "description": "Create the main dashboard layout with sidebar navigation",
+      "acceptance_criteria": [
+        "Sidebar with navigation links",
+        "Header with search bar and user menu",
+        "Responsive layout (mobile hamburger menu)",
+        "Active route highlighting",
+        "Logout functionality in user menu"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/layout.tsx",
+        "components/dashboard/Sidebar.tsx",
+        "components/dashboard/Header.tsx",
+        "components/dashboard/UserMenu.tsx"
+      ],
+      "depends_on": ["P1-005"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-008",
+      "phase": "phase-1",
+      "priority": 8,
+      "title": "Build dashboard home page",
+      "description": "Create the main dashboard with stats cards and recent videos",
+      "acceptance_criteria": [
+        "Quick stats cards (Videos, Hours, Entities, Atoms)",
+        "Recent videos grid with thumbnails",
+        "Processing queue status display",
+        "Upload button prominent",
+        "Empty state for new users"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/dashboard/page.tsx",
+        "components/dashboard/StatsCards.tsx",
+        "components/dashboard/RecentVideos.tsx",
+        "components/dashboard/ProcessingQueue.tsx"
+      ],
+      "depends_on": ["P1-007"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-009",
+      "phase": "phase-1",
+      "priority": 9,
+      "title": "Implement single video upload",
+      "description": "Create upload form for single video with metadata fields",
+      "acceptance_criteria": [
+        "File picker for MP4 files",
+        "Drag and drop support",
+        "Required fields: YouTube URL, Channel ID, Publish Date, Title",
+        "File validation (MP4 only, max 10GB)",
+        "Upload progress indicator"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/upload/page.tsx",
+        "components/upload/DropZone.tsx",
+        "components/upload/MetadataForm.tsx",
+        "components/upload/UploadProgress.tsx",
+        "lib/hooks/useUpload.ts"
+      ],
+      "depends_on": ["P1-008"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P1-010",
+      "phase": "phase-1",
+      "priority": 10,
+      "title": "Implement upload API route",
+      "description": "Create API endpoint to handle video uploads to Supabase Storage",
+      "acceptance_criteria": [
+        "POST /api/videos/upload endpoint",
+        "File uploaded to Supabase Storage",
+        "Video record created in database",
+        "Presigned URL generated for large files",
+        "Error handling for failed uploads"
+      ],
+      "files_to_create": [
+        "app/api/videos/upload/route.ts",
+        "lib/storage/supabase-storage.ts"
+      ],
+      "depends_on": ["P1-006", "P1-009"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P1-011",
+      "phase": "phase-1",
+      "priority": 11,
+      "title": "Implement bulk upload with CSV import",
+      "description": "Add bulk upload capability with CSV metadata import",
+      "acceptance_criteria": [
+        "Multi-file selection (up to 50)",
+        "CSV import for metadata",
+        "Batch tracking in database",
+        "Per-file progress display",
+        "Summary on completion"
+      ],
+      "files_to_create": [
+        "components/upload/BulkUpload.tsx",
+        "components/upload/CSVImport.tsx",
+        "lib/utils/csv-parser.ts",
+        "app/api/videos/batch-upload/route.ts"
+      ],
+      "depends_on": ["P1-010"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P1-012",
+      "phase": "phase-1",
+      "priority": 12,
+      "title": "Build video library browser",
+      "description": "Create video library page with filtering and sorting",
+      "acceptance_criteria": [
+        "Grid/list view toggle",
+        "Sort by date, title, status",
+        "Filter by status (Ready, Processing, Error)",
+        "Pagination or infinite scroll",
+        "Click to view video details"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/videos/page.tsx",
+        "components/videos/VideoGrid.tsx",
+        "components/videos/VideoCard.tsx",
+        "components/videos/VideoFilters.tsx",
+        "lib/hooks/useVideos.ts"
+      ],
+      "depends_on": ["P1-008"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-013",
+      "phase": "phase-1",
+      "priority": 13,
+      "title": "Build single video detail page",
+      "description": "Create page showing video details, status, and associated data",
+      "acceptance_criteria": [
+        "Video player (proxy quality)",
+        "Metadata display",
+        "Processing status with steps",
+        "Associated entities list",
+        "Narrative blocks timeline (when available)"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/videos/[id]/page.tsx",
+        "components/videos/VideoPlayer.tsx",
+        "components/videos/VideoDetail.tsx",
+        "components/videos/ProcessingStatus.tsx"
+      ],
+      "depends_on": ["P1-012"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P1-014",
+      "phase": "phase-1",
+      "priority": 14,
+      "title": "Implement entity management (Cast List)",
+      "description": "Create CRUD interface for managing entities",
+      "acceptance_criteria": [
+        "List all entities with type filter",
+        "Add new entity form (name, type, aliases, attributes)",
+        "Edit existing entity",
+        "Delete entity with confirmation",
+        "Show entity usage (video count, atom count)"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/entities/page.tsx",
+        "components/entities/EntityList.tsx",
+        "components/entities/EntityForm.tsx",
+        "components/entities/EntityCard.tsx",
+        "app/api/entities/route.ts",
+        "app/api/entities/[id]/route.ts",
+        "lib/hooks/useEntities.ts"
+      ],
+      "depends_on": ["P1-007"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P2-001",
+      "phase": "phase-2",
+      "priority": 15,
+      "title": "Implement FFmpeg proxy generation",
+      "description": "Create service to generate 480p proxy videos using FFmpeg",
+      "acceptance_criteria": [
+        "FFmpeg command executes correctly",
+        "480p proxy generated from master",
+        "Proxy uploaded to Supabase Storage",
+        "Video record updated with proxy_path",
+        "Status updated to PROXY_READY"
+      ],
+      "files_to_create": [
+        "lib/processing/ffmpeg.ts",
+        "lib/processing/proxy-generator.ts"
+      ],
+      "reference_docs": ["docs/03_API_SPECS.md"],
+      "depends_on": ["P1-010"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P2-002",
+      "phase": "phase-2",
+      "priority": 16,
+      "title": "Implement S3 master storage",
+      "description": "Set up AWS S3 client for storing master files in Glacier",
+      "acceptance_criteria": [
+        "S3 client configured with credentials",
+        "Master files uploaded to S3 bucket",
+        "Lifecycle rules set for Glacier transition",
+        "Presigned URLs generated for download",
+        "Error handling for failed uploads"
+      ],
+      "files_to_create": [
+        "lib/storage/s3-client.ts",
+        "lib/storage/master-storage.ts"
+      ],
+      "reference_docs": ["docs/03_API_SPECS.md", "docs/04_INFRA_SETUP.md"],
+      "depends_on": ["P1-010"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P2-003",
+      "phase": "phase-2",
+      "priority": 17,
+      "title": "Implement ElevenLabs Scribe integration",
+      "description": "Create transcription service using ElevenLabs Scribe v2",
+      "acceptance_criteria": [
+        "ElevenLabs API client configured",
+        "Transcription request sent with Cast List keyterms",
+        "Speaker diarization enabled",
+        "Transcript parsed into segments",
+        "Transcript stored in database"
+      ],
+      "files_to_create": [
+        "lib/ai/elevenlabs.ts",
+        "lib/processing/transcription.ts"
+      ],
+      "reference_docs": ["docs/03_API_SPECS.md"],
+      "depends_on": ["P2-001"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P2-004",
+      "phase": "phase-2",
+      "priority": 18,
+      "title": "Implement Gemini segmentation",
+      "description": "Create service to segment videos into Narrative Blocks using Gemini",
+      "acceptance_criteria": [
+        "Gemini API client configured",
+        "PROMPT_SEGMENTATION used exactly as specified",
+        "Narrative blocks parsed from response",
+        "Blocks stored in database with correct timestamps",
+        "Thinking level set to LOW"
+      ],
+      "files_to_create": [
+        "lib/ai/gemini.ts",
+        "lib/processing/segmentation.ts"
+      ],
+      "reference_docs": ["docs/02_AI_PROMPTS.md", "docs/03_API_SPECS.md"],
+      "depends_on": ["P2-003"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P2-005",
+      "phase": "phase-2",
+      "priority": 19,
+      "title": "Implement entity resolution",
+      "description": "Create service to resolve entities from transcript to Cast List",
+      "acceptance_criteria": [
+        "PROMPT_ENTITY_RESOLUTION used exactly",
+        "Entities matched to existing UUIDs",
+        "New entities flagged for review",
+        "Confidence scores captured",
+        "Video-entity relationships created"
+      ],
+      "files_to_create": [
+        "lib/processing/entity-resolution.ts"
+      ],
+      "reference_docs": ["docs/02_AI_PROMPTS.md"],
+      "depends_on": ["P2-004"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P2-006",
+      "phase": "phase-2",
+      "priority": 20,
+      "title": "Implement Gemini atomization",
+      "description": "Create service to extract Atoms using Gemini with HIGH thinking",
+      "acceptance_criteria": [
+        "PROMPT_ATOMIZATION used exactly as specified",
+        "Thinking level set to HIGH",
+        "Atoms parsed with all fields (S-A-O, thought_signature, etc.)",
+        "emotional_valence classified correctly",
+        "Atoms stored in database"
+      ],
+      "files_to_create": [
+        "lib/processing/atomization.ts"
+      ],
+      "reference_docs": ["docs/02_AI_PROMPTS.md"],
+      "depends_on": ["P2-005"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P2-007",
+      "phase": "phase-2",
+      "priority": 21,
+      "title": "Implement Safety Agent",
+      "description": "Create copyright/brand detection using Gemini Flash",
+      "acceptance_criteria": [
+        "Gemini Flash client configured",
+        "PROMPT_SAFETY_AUDIT used exactly",
+        "Safety score calculated",
+        "copyright_flag and brand_flag set",
+        "Reasons stored for flagged content"
+      ],
+      "files_to_create": [
+        "lib/processing/safety-audit.ts"
+      ],
+      "reference_docs": ["docs/02_AI_PROMPTS.md"],
+      "depends_on": ["P2-006"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P2-008",
+      "phase": "phase-2",
+      "priority": 22,
+      "title": "Implement OpenAI embedding generation",
+      "description": "Create service to generate 1536-dim embeddings for atoms",
+      "acceptance_criteria": [
+        "OpenAI API client configured",
+        "text-embedding-3-small model used",
+        "Atom text composed correctly for embedding",
+        "1536-dimension vectors stored",
+        "Batch processing for efficiency"
+      ],
+      "files_to_create": [
+        "lib/ai/openai.ts",
+        "lib/processing/embeddings.ts"
+      ],
+      "reference_docs": ["docs/03_API_SPECS.md"],
+      "depends_on": ["P2-006"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P2-009",
+      "phase": "phase-2",
+      "priority": 23,
+      "title": "Build processing pipeline orchestrator",
+      "description": "Create orchestrator to run full pipeline with status tracking",
+      "acceptance_criteria": [
+        "Pipeline steps executed in order",
+        "Status updated after each step",
+        "Error handling with retry logic",
+        "Rate limiting respected",
+        "Processing can be restarted from failed step"
+      ],
+      "files_to_create": [
+        "lib/processing/pipeline.ts",
+        "lib/processing/queue.ts",
+        "app/api/process/[videoId]/route.ts"
+      ],
+      "depends_on": ["P2-007", "P2-008"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P2-010",
+      "phase": "phase-2",
+      "priority": 24,
+      "title": "Build processing status UI",
+      "description": "Create real-time processing status display in video detail",
+      "acceptance_criteria": [
+        "Step-by-step progress display",
+        "Real-time updates via Supabase Realtime",
+        "Error display with retry button",
+        "Estimated time remaining",
+        "Cancel processing option"
+      ],
+      "files_to_create": [
+        "components/videos/ProcessingTimeline.tsx",
+        "lib/hooks/useProcessingStatus.ts"
+      ],
+      "depends_on": ["P2-009", "P1-013"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P3-001",
+      "phase": "phase-3",
+      "priority": 25,
+      "title": "Implement vector similarity search",
+      "description": "Create search function using pgvector cosine similarity",
+      "acceptance_criteria": [
+        "Query embedding generated from search text",
+        "pgvector cosine similarity search",
+        "Results ranked by similarity score",
+        "Filters applied (entity, emotion, camera)",
+        "Pagination supported"
+      ],
+      "files_to_create": [
+        "lib/search/vector-search.ts",
+        "app/api/search/route.ts"
+      ],
+      "depends_on": ["P2-008"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P3-002",
+      "phase": "phase-3",
+      "priority": 26,
+      "title": "Implement search query expansion",
+      "description": "Use Gemini to expand search queries for better matching",
+      "acceptance_criteria": [
+        "PROMPT_SEARCH_EXPANSION used exactly",
+        "Synonyms and related terms generated",
+        "Emotion filters suggested",
+        "Entity matches found",
+        "Multiple embeddings combined"
+      ],
+      "files_to_create": [
+        "lib/search/query-expansion.ts"
+      ],
+      "reference_docs": ["docs/02_AI_PROMPTS.md"],
+      "depends_on": ["P3-001"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P3-003",
+      "phase": "phase-3",
+      "priority": 27,
+      "title": "Build search page UI",
+      "description": "Create search interface with filters and results display",
+      "acceptance_criteria": [
+        "Large search bar with smart suggestions",
+        "Filter chips (Entity, Emotion, Camera, Date)",
+        "Masonry grid results layout",
+        "GIF preview on hover",
+        "Metadata badges on cards"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/search/page.tsx",
+        "components/search/SearchBar.tsx",
+        "components/search/FilterPanel.tsx",
+        "components/search/SearchResults.tsx",
+        "components/search/AtomCard.tsx",
+        "lib/hooks/useSearch.ts"
+      ],
+      "depends_on": ["P3-002"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P3-004",
+      "phase": "phase-3",
+      "priority": 28,
+      "title": "Implement search suggestions",
+      "description": "Add autocomplete suggestions to search bar",
+      "acceptance_criteria": [
+        "Entity name suggestions",
+        "Recent searches",
+        "Popular queries",
+        "Emotion suggestions",
+        "Debounced input (300ms)"
+      ],
+      "files_to_create": [
+        "components/search/SearchSuggestions.tsx",
+        "app/api/search/suggestions/route.ts"
+      ],
+      "depends_on": ["P3-003"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P3-005",
+      "phase": "phase-3",
+      "priority": 29,
+      "title": "Add clip preview in search results",
+      "description": "Enable inline video preview of search results",
+      "acceptance_criteria": [
+        "Click to play preview in modal",
+        "Preview starts at atom timestamp",
+        "Proxy quality playback",
+        "Keyboard navigation (arrows, escape)",
+        "Add to clips button"
+      ],
+      "files_to_create": [
+        "components/search/PreviewModal.tsx",
+        "components/search/ClipPreview.tsx"
+      ],
+      "depends_on": ["P3-003"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-001",
+      "phase": "phase-4",
+      "priority": 30,
+      "title": "Implement saved clips storage",
+      "description": "Create backend for saving/organizing clips from search",
+      "acceptance_criteria": [
+        "Save clip from search results",
+        "Create folders for organization",
+        "List saved clips with folders",
+        "Delete clips",
+        "Move clips between folders"
+      ],
+      "files_to_create": [
+        "lib/types/clips.ts",
+        "app/api/clips/route.ts",
+        "app/api/clips/[id]/route.ts",
+        "app/api/clips/folders/route.ts"
+      ],
+      "depends_on": ["P3-003"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-002",
+      "phase": "phase-4",
+      "priority": 31,
+      "title": "Build saved clips page",
+      "description": "Create UI for managing saved clips",
+      "acceptance_criteria": [
+        "Folder navigation",
+        "Clip thumbnails with duration",
+        "Multi-select for batch operations",
+        "Add to Ghost Editor action",
+        "Delete confirmation"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/clips/page.tsx",
+        "components/clips/ClipFolder.tsx",
+        "components/clips/SavedClipCard.tsx",
+        "lib/hooks/useClips.ts"
+      ],
+      "depends_on": ["P4-001"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-003",
+      "phase": "phase-4",
+      "priority": 32,
+      "title": "Build Ghost Editor core",
+      "description": "Create Ghost Editor with clip tray and preview",
+      "acceptance_criteria": [
+        "Clip tray displays selected clips",
+        "Drag-and-drop reorder",
+        "Remove clip button",
+        "Total duration calculation",
+        "Preview all button"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/editor/page.tsx",
+        "components/editor/GhostEditor.tsx",
+        "components/editor/ClipTray.tsx",
+        "components/editor/EditorPreview.tsx",
+        "lib/stores/editor-store.ts"
+      ],
+      "depends_on": ["P4-002"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-004",
+      "phase": "phase-4",
+      "priority": 33,
+      "title": "Implement trim slider component",
+      "description": "Create dual-handle slider for clip trimming with buffer",
+      "acceptance_criteria": [
+        "Dual handles for IN/OUT points",
+        "Core region highlighted",
+        "Buffer region visible but dimmed",
+        "10s buffer on each side",
+        "Min clip duration 0.5s enforced"
+      ],
+      "files_to_create": [
+        "components/editor/TrimSlider.tsx",
+        "components/editor/TrimControls.tsx",
+        "lib/utils/clip-buffer.ts"
+      ],
+      "depends_on": ["P4-003"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-005",
+      "phase": "phase-4",
+      "priority": 34,
+      "title": "Implement conform engine",
+      "description": "Create service to extract clips from master files",
+      "acceptance_criteria": [
+        "Download master from S3",
+        "FFmpeg extract at precise timestamps",
+        "1080p/720p quality preserved",
+        "Multiple clips concatenated",
+        "Output uploaded to temp storage"
+      ],
+      "files_to_create": [
+        "lib/processing/conform.ts",
+        "app/api/export/clip/route.ts"
+      ],
+      "depends_on": ["P2-002"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-006",
+      "phase": "phase-4",
+      "priority": 35,
+      "title": "Build export flow",
+      "description": "Create export queue and download interface",
+      "acceptance_criteria": [
+        "Export button triggers conform",
+        "Export queue with status",
+        "Download link when ready",
+        "Expiring download URLs",
+        "Progress indicator"
+      ],
+      "files_to_create": [
+        "components/editor/ExportButton.tsx",
+        "components/editor/ExportProgress.tsx",
+        "app/api/export/[exportId]/route.ts",
+        "lib/hooks/useExport.ts"
+      ],
+      "depends_on": ["P4-005", "P4-004"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-007",
+      "phase": "phase-4",
+      "priority": 36,
+      "title": "Build admin panel",
+      "description": "Create God Mode dashboard for owner",
+      "acceptance_criteria": [
+        "System stats display",
+        "Live processing logs",
+        "Pipeline debugger",
+        "User management with masquerade",
+        "Cost tracking"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/admin/page.tsx",
+        "components/admin/SystemStats.tsx",
+        "components/admin/LiveLogs.tsx",
+        "components/admin/PipelineDebugger.tsx",
+        "components/admin/UserManagement.tsx",
+        "components/admin/CostTracking.tsx"
+      ],
+      "depends_on": ["P2-009"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-008",
+      "phase": "phase-4",
+      "priority": 37,
+      "title": "Implement onboarding wizard",
+      "description": "Create first-run onboarding after first video processes",
+      "acceptance_criteria": [
+        "Triggered after first video READY",
+        "Shows detected speakers",
+        "User can name speakers (create entities)",
+        "Skip option available",
+        "Only shows once"
+      ],
+      "files_to_create": [
+        "components/onboarding/OnboardingWizard.tsx",
+        "components/onboarding/SpeakerNaming.tsx",
+        "lib/hooks/useOnboarding.ts"
+      ],
+      "depends_on": ["P2-009"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-009",
+      "phase": "phase-4",
+      "priority": 38,
+      "title": "Implement user settings page",
+      "description": "Create settings page for user preferences",
+      "acceptance_criteria": [
+        "Profile settings (name, email)",
+        "Default export settings",
+        "Notification preferences",
+        "Link to Cast List management",
+        "Account deletion option"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/settings/page.tsx",
+        "components/settings/ProfileSettings.tsx",
+        "components/settings/ExportSettings.tsx"
+      ],
+      "depends_on": ["P1-007"],
+      "estimated_complexity": "low",
+      "passes": false
+    },
+    {
+      "id": "P4-010",
+      "phase": "phase-4",
+      "priority": 39,
+      "title": "UI polish and loading states",
+      "description": "Add loading skeletons, error states, and animations",
+      "acceptance_criteria": [
+        "Skeleton loaders on all data-fetching pages",
+        "Error boundaries with retry",
+        "Toast notifications for actions",
+        "Smooth page transitions",
+        "Responsive design verified"
+      ],
+      "files_to_create": [
+        "components/ui/skeleton.tsx",
+        "components/ui/error-boundary.tsx",
+        "components/ui/toast.tsx"
+      ],
+      "depends_on": ["P4-006", "P4-007"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-011",
+      "phase": "phase-4",
+      "priority": 40,
+      "title": "Implement feature request system",
+      "description": "Create page for users to submit and vote on feature requests",
+      "acceptance_criteria": [
+        "Submit feature request form",
+        "List view with vote counts",
+        "Upvote/downvote functionality",
+        "Status indicators (Submitted, Planned, In Progress, Shipped)",
+        "Sort by votes or recency"
+      ],
+      "files_to_create": [
+        "app/(dashboard)/feedback/page.tsx",
+        "components/feedback/FeatureRequestCard.tsx",
+        "components/feedback/SubmitRequestForm.tsx",
+        "app/api/feedback/route.ts",
+        "app/api/feedback/[id]/vote/route.ts",
+        "lib/hooks/useFeedback.ts"
+      ],
+      "depends_on": ["P1-007"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-012",
+      "phase": "phase-4",
+      "priority": 41,
+      "title": "Add processing time estimates",
+      "description": "Show estimated processing time on upload and during processing",
+      "acceptance_criteria": [
+        "Estimation formula based on video duration",
+        "Display estimate on upload confirmation",
+        "Show estimate in video detail during processing",
+        "Show in processing queue on dashboard"
+      ],
+      "files_to_create": [
+        "lib/utils/processing-estimate.ts",
+        "components/upload/ProcessingEstimate.tsx"
+      ],
+      "depends_on": ["P1-009", "P1-013"],
+      "estimated_complexity": "low",
+      "passes": false
+    },
+    {
+      "id": "P4-013",
+      "phase": "phase-4",
+      "priority": 42,
+      "title": "Implement caption burn-in export",
+      "description": "Add option to burn captions into exported clips using transcript data",
+      "acceptance_criteria": [
+        "Checkbox to include captions on export",
+        "Caption style selector (Bold White, Boxed, TikTok, Minimal)",
+        "Position selector (Top, Center, Bottom)",
+        "Caption preview in export dialog",
+        "FFmpeg command to burn captions into video"
+      ],
+      "files_to_create": [
+        "lib/processing/caption-burn.ts",
+        "lib/types/captions.ts",
+        "components/editor/CaptionSettings.tsx",
+        "components/editor/CaptionPreview.tsx"
+      ],
+      "reference_docs": ["docs/03_API_SPECS.md"],
+      "depends_on": ["P4-006", "P2-003"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-014",
+      "phase": "phase-4",
+      "priority": 43,
+      "title": "Implement 9:16 aspect ratio preview and export",
+      "description": "Add vertical format preview in Ghost Editor with smart reframe",
+      "acceptance_criteria": [
+        "Aspect ratio selector (16:9, 9:16, 1:1)",
+        "9:16 preview overlay showing crop region",
+        "Manual crop position slider per clip",
+        "Smart reframe using face detection (or center fallback)",
+        "FFmpeg crop command for final export"
+      ],
+      "files_to_create": [
+        "lib/processing/reframe.ts",
+        "components/editor/AspectRatioSelector.tsx",
+        "components/editor/ReframePreview.tsx",
+        "components/editor/CropPositionSlider.tsx"
+      ],
+      "depends_on": ["P4-006"],
+      "estimated_complexity": "high",
+      "passes": false
+    },
+    {
+      "id": "P4-015",
+      "phase": "phase-4",
+      "priority": 44,
+      "title": "UI polish and loading states",
+      "description": "Add loading skeletons, error states, and animations",
+      "acceptance_criteria": [
+        "Skeleton loaders on all data-fetching pages",
+        "Error boundaries with retry",
+        "Toast notifications for actions",
+        "Smooth page transitions",
+        "Responsive design verified"
+      ],
+      "files_to_create": [
+        "components/ui/skeleton.tsx",
+        "components/ui/error-boundary.tsx",
+        "components/ui/toast.tsx"
+      ],
+      "depends_on": ["P4-013", "P4-014"],
+      "estimated_complexity": "medium",
+      "passes": false
+    },
+    {
+      "id": "P4-016",
+      "phase": "phase-4",
+      "priority": 45,
+      "title": "Final integration testing",
+      "description": "End-to-end testing of complete user flows",
+      "acceptance_criteria": [
+        "Upload → Process → Search → Export flow works",
+        "Auth flows tested",
+        "Caption and reframe export verified",
+        "Error handling verified",
+        "Performance acceptable",
+        "Mobile responsive"
+      ],
+      "files_to_create": [
+        "tests/e2e/upload-flow.test.ts",
+        "tests/e2e/search-flow.test.ts",
+        "tests/e2e/export-flow.test.ts"
+      ],
+      "depends_on": ["P4-015"],
+      "estimated_complexity": "high",
+      "passes": false
+    }
+  ]
+}
