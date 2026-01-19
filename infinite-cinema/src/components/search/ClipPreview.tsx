@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Download, Clock } from 'lucide-react';
+import { Download, Clock, Check } from 'lucide-react';
 import type { AtomResult } from '@/hooks/use-search';
 
 interface ClipPreviewProps {
@@ -18,6 +18,8 @@ const CLIP_BUFFER = {
 
 export function ClipPreview({ atom }: ClipPreviewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
 
   const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
   const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
@@ -35,9 +37,34 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const handleSaveClip = () => {
-    // TODO: Implement clip saving (Phase 4)
-    console.log('Save clip:', atom.id);
+  const handleSaveClip = async () => {
+    setIsSaving(true);
+    try {
+      const response = await fetch('/api/clips', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          atom_id: atom.id,
+        }),
+      });
+
+      if (response.ok) {
+        setIsSaved(true);
+      } else if (response.status === 409) {
+        // Already saved
+        setIsSaved(true);
+      } else {
+        const data = await response.json();
+        throw new Error(data.error || 'Failed to save clip');
+      }
+    } catch (error) {
+      console.error('Save clip error:', error);
+      alert(error instanceof Error ? error.message : 'Failed to save clip');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -119,9 +146,23 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
 
         {/* Actions */}
         <div className="flex gap-2 pt-2">
-          <Button onClick={handleSaveClip} className="flex-1">
-            <Download className="mr-2 h-4 w-4" />
-            Save Clip
+          <Button
+            onClick={handleSaveClip}
+            className="flex-1"
+            disabled={isSaving || isSaved}
+            variant={isSaved ? 'secondary' : 'default'}
+          >
+            {isSaved ? (
+              <>
+                <Check className="mr-2 h-4 w-4" />
+                Saved
+              </>
+            ) : (
+              <>
+                <Download className="mr-2 h-4 w-4" />
+                {isSaving ? 'Saving...' : 'Save Clip'}
+              </>
+            )}
           </Button>
         </div>
 
