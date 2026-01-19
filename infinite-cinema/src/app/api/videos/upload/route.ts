@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { uploadVideoToStorage } from '@/lib/storage/supabase-storage';
+import { uploadMasterBufferToS3 } from '@/lib/storage/master-storage';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // 5 minutes max for upload
@@ -94,20 +95,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Upload file to Supabase Storage
+    // Upload file to S3 for master storage
     try {
-      const uploadResult = await uploadVideoToStorage({
+      // Convert file to buffer
+      const arrayBuffer = await file.arrayBuffer();
+      const fileBuffer = Buffer.from(arrayBuffer);
+
+      // Upload to S3 Glacier Instant Retrieval
+      const s3Result = await uploadMasterBufferToS3(videoRecord.id, user.id, fileBuffer, {
+        original_filename: file.name,
+        title: metadata.title,
+        youtube_url: metadata.youtube_url,
+      });
+
+      // Also upload to Supabase Storage temporarily for proxy generation
+      const supabaseResult = await uploadVideoToStorage({
         file,
         userId: user.id,
         videoId: videoRecord.id,
       });
 
-      // Update video record with storage path
+      // Update video record with storage paths
       const { error: updateError } = await supabase
         .from('videos')
         .update({
-          s3_master_key: uploadResult.path,
-          supabase_proxy_path: uploadResult.path, // Initially same as master
+          s3_master_key: s3Result.s3Key, // S3 path for master
+          supabase_proxy_path: supabaseResult.path, // Supabase path for temporary access
         })
         .eq('id', videoRecord.id);
 
