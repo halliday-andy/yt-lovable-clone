@@ -18,6 +18,8 @@ export interface Video {
   file_size_bytes: number | null;
   status: VideoStatus;
   status_message: string | null;
+  processing_started_at: string | null;
+  processing_completed_at: string | null;
   created_at: string;
   updated_at: string;
 }
