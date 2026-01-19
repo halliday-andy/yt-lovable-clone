@@ -4,13 +4,18 @@ import { useState } from 'react';
 import { ClipCard } from '@/components/clips/ClipCard';
 import { GhostEditor } from '@/components/editor/GhostEditor';
 import { useClips } from '@/hooks/use-clips';
+import { useToast } from '@/components/ui/toast';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Folder, AlertCircle } from 'lucide-react';
+import { ClipCardSkeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Plus, Folder, AlertCircle, Film, Search } from 'lucide-react';
 import type { SavedClipWithDetails } from '@/lib/types/clips';
+import Link from 'next/link';
 
 export default function ClipsPage() {
   const { clips, folders, isLoading, error, deleteClip, fetchClips } = useClips();
+  const { showToast } = useToast();
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [editingClip, setEditingClip] = useState<SavedClipWithDetails | null>(null);
 
@@ -19,8 +24,9 @@ export default function ClipsPage() {
 
     try {
       await deleteClip(clipId);
+      showToast('Clip deleted successfully', 'success');
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to delete clip');
+      showToast(err instanceof Error ? err.message : 'Failed to delete clip', 'error');
     }
   };
 
@@ -83,9 +89,10 @@ export default function ClipsPage() {
 
       {/* Loading State */}
       {isLoading && (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p className="mt-4 text-muted-foreground">Loading clips...</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <ClipCardSkeleton key={i} />
+          ))}
         </div>
       )}
 
@@ -105,13 +112,29 @@ export default function ClipsPage() {
 
       {/* Empty State */}
       {!isLoading && filteredClips.length === 0 && !error && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">
-            {selectedFolder
-              ? 'No clips in this folder'
-              : 'No saved clips yet. Save clips from search results to get started!'}
-          </p>
-        </div>
+        <>
+          {selectedFolder ? (
+            <EmptyState
+              icon={Folder}
+              title="No clips in this folder"
+              description="Save clips to this folder to see them here, or select a different folder to view its contents."
+            />
+          ) : (
+            <EmptyState
+              icon={Film}
+              title="No saved clips yet"
+              description="Start searching for moments in your videos and save clips to see them here."
+              action={
+                <Link href="/search">
+                  <Button>
+                    <Search className="mr-2 h-4 w-4" />
+                    Search Videos
+                  </Button>
+                </Link>
+              }
+            />
+          )}
+        </>
       )}
 
       {/* Ghost Editor */}

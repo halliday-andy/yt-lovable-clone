@@ -1,14 +1,30 @@
 'use client';
 
 import { AtomCard } from './AtomCard';
+import { AtomCardSkeleton } from '@/components/ui/skeleton';
 import type { SearchResults as SearchResultsType } from '@/hooks/use-search';
 
 interface SearchResultsProps {
   results: SearchResultsType;
+  isLoading?: boolean;
   onAtomClick?: (atomId: string) => void;
 }
 
-export function SearchResults({ results, onAtomClick }: SearchResultsProps) {
+export function SearchResults({ results, isLoading, onAtomClick }: SearchResultsProps) {
+  // Loading state with skeletons
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <div className="h-5 w-48 bg-muted animate-pulse rounded" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <AtomCardSkeleton key={i} />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   if (results.results.length === 0) {
     return (
       <div className="text-center py-12">

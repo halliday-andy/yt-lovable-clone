@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
 import { Download, Clock, Check } from 'lucide-react';
 import type { AtomResult } from '@/hooks/use-search';
 
@@ -20,6 +21,7 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const { showToast } = useToast();
 
   const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
   const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
@@ -52,16 +54,18 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
 
       if (response.ok) {
         setIsSaved(true);
+        showToast('Clip saved successfully!', 'success');
       } else if (response.status === 409) {
         // Already saved
         setIsSaved(true);
+        showToast('Clip already saved', 'info');
       } else {
         const data = await response.json();
         throw new Error(data.error || 'Failed to save clip');
       }
     } catch (error) {
       console.error('Save clip error:', error);
-      alert(error instanceof Error ? error.message : 'Failed to save clip');
+      showToast(error instanceof Error ? error.message : 'Failed to save clip', 'error');
     } finally {
       setIsSaving(false);
     }

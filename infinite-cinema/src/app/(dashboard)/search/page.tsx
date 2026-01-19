@@ -68,19 +68,12 @@ export default function SearchPage() {
         </div>
       )}
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className="text-center py-12">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-current border-r-transparent"></div>
-          <p className="mt-4 text-muted-foreground">Searching...</p>
-        </div>
-      )}
-
-      {/* Results */}
-      {!isLoading && results && (
+      {/* Results with integrated loading state */}
+      {results && (
         <div className="max-w-7xl mx-auto">
           <SearchResults
             results={results}
+            isLoading={isLoading}
             onAtomClick={(atomId) => {
               const atom = results.results.find(a => a.id === atomId);
               if (atom) {
