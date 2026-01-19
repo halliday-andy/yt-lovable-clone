@@ -28,7 +28,13 @@
       "Bash(git branch:*)",
       "Bash(git remote add:*)",
       "Bash(git push:*)",
-      "Bash(npx shadcn@latest add:*)"
+      "Bash(npx shadcn@latest add:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npx supabase:*)",
+      "Bash(node check-db.mjs:*)",
+      "Bash(node run-migrations.mjs:*)",
+      "Bash(start infinite-cinema/SETUP_DATABASE.html)",
+      "Bash(ffmpeg:*)"
     ]
   }
 }
