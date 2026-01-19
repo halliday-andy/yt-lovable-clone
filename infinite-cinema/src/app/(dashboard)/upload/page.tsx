@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DropZone } from '@/components/upload/drop-zone';
 import { MetadataForm } from '@/components/upload/metadata-form';
 import { UploadProgress } from '@/components/upload/upload-progress';
 import { BulkUpload } from '@/components/upload/bulk-upload';
+import { TimeEstimate } from '@/components/processing/TimeEstimate';
 import { useUpload } from '@/hooks/use-upload';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -19,6 +20,7 @@ export type VideoMetadata = {
 
 export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
+  const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [metadata, setMetadata] = useState<VideoMetadata>({
     youtube_url: '',
     youtube_channel_id: '',
@@ -31,6 +33,18 @@ export default function UploadPage() {
 
   const handleFileSelect = (selectedFile: File | null) => {
     setFile(selectedFile);
+    if (selectedFile) {
+      // Extract video duration
+      const videoElement = document.createElement('video');
+      videoElement.preload = 'metadata';
+      videoElement.onloadedmetadata = () => {
+        setVideoDuration(videoElement.duration);
+        URL.revokeObjectURL(videoElement.src);
+      };
+      videoElement.src = URL.createObjectURL(selectedFile);
+    } else {
+      setVideoDuration(null);
+    }
   };
 
   const handleMetadataChange = (field: keyof VideoMetadata, value: string) => {
@@ -78,6 +92,11 @@ export default function UploadPage() {
               />
             </CardContent>
           </Card>
+
+          {/* Processing Time Estimate */}
+          {file && videoDuration && (
+            <TimeEstimate videoDurationSeconds={videoDuration} />
+          )}
 
           {/* Metadata Form */}
           {file && (
