@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import { ClipCard } from '@/components/clips/ClipCard';
+import { GhostEditor } from '@/components/editor/GhostEditor';
 import { useClips } from '@/hooks/use-clips';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Plus, Folder, AlertCircle } from 'lucide-react';
+import type { SavedClipWithDetails } from '@/lib/types/clips';
 
 export default function ClipsPage() {
   const { clips, folders, isLoading, error, deleteClip, fetchClips } = useClips();
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
+  const [editingClip, setEditingClip] = useState<SavedClipWithDetails | null>(null);
 
   const handleDelete = async (clipId: string) => {
     if (!confirm('Are you sure you want to delete this clip?')) return;
@@ -94,10 +97,7 @@ export default function ClipsPage() {
               key={clip.id}
               clip={clip}
               onDelete={() => handleDelete(clip.id)}
-              onEdit={() => {
-                // TODO: Open Ghost Editor (P4-003)
-                console.log('Edit clip:', clip.id);
-              }}
+              onEdit={() => setEditingClip(clip)}
             />
           ))}
         </div>
@@ -112,6 +112,18 @@ export default function ClipsPage() {
               : 'No saved clips yet. Save clips from search results to get started!'}
           </p>
         </div>
+      )}
+
+      {/* Ghost Editor */}
+      {editingClip && (
+        <GhostEditor
+          clip={editingClip}
+          onClose={() => setEditingClip(null)}
+          onSave={() => {
+            fetchClips();
+            setEditingClip(null);
+          }}
+        />
       )}
     </div>
   );
