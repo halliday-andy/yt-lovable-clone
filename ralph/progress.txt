@@ -16,7 +16,7 @@
 [X] P1-009 - Implement single video upload (high)
 [X] P1-010 - Implement upload API route (high)
 [X] P1-011 - Implement bulk upload with CSV import (high)
-[ ] P1-012 - Build video library browser (medium)
+[X] P1-012 - Build video library browser (medium)
 [ ] P1-013 - Build single video detail page (medium)
 [ ] P1-014 - Implement entity management (Cast List) (medium)
 
@@ -60,15 +60,15 @@
 ---
 ## Statistics
 Total Tasks: 45
-Completed: 11
+Completed: 12
 In Progress: 0
 Blocked: 0
-Remaining: 34
+Remaining: 33
 
 ## Last Updated
 Date: 2025-01-18
-Last Task Completed: P1-011
-Next Task: P1-012
+Last Task Completed: P1-012
+Next Task: P1-013
 
 ## Notes
 - Always commit after each completed task
