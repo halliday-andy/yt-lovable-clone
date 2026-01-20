@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { uploadMasterBufferToS3 } from '@/lib/storage/master-storage';
+import { enqueueVideoProcessing } from '@/lib/queue/video-processing-queue';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300; // 5 minutes max for upload
@@ -126,11 +127,22 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      // Return success response
+      // Enqueue video processing job
+      // Processing happens in background worker (no HTTP timeout issues)
+      await enqueueVideoProcessing({
+        videoId: videoRecord.id,
+        userId: user.id,
+        s3MasterKey: s3Result.s3Key,
+      });
+
+      console.log(`✓ Video uploaded and queued for processing: ${videoRecord.id}`);
+
+      // Return success response immediately
+      // User doesn't wait for processing to complete
       return NextResponse.json({
         success: true,
         videoId: videoRecord.id,
-        message: 'Video uploaded successfully',
+        message: 'Video uploaded successfully and queued for processing',
         data: {
           id: videoRecord.id,
           title: videoRecord.title,
