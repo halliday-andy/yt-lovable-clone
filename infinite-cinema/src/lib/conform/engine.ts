@@ -5,6 +5,14 @@
  * Uses proxy timestamps to conform from high-quality masters.
  */
 
+export interface ConformMetadata {
+  title?: string;
+  author?: string;
+  description?: string;
+  date?: string;
+  keywords?: string[];
+}
+
 export interface ConformRequest {
   masterUrl: string;
   startTime: number;
@@ -12,6 +20,7 @@ export interface ConformRequest {
   aspectRatio: '16:9' | '9:16' | '1:1';
   includeCaptions: boolean;
   captionText?: string;
+  metadata?: ConformMetadata;
 }
 
 export interface ConformResult {
@@ -48,7 +57,7 @@ export async function conformClip(request: ConformRequest): Promise<ConformResul
  * FFmpeg command builder for conform operations
  */
 export function buildFFmpegCommand(request: ConformRequest): string {
-  const { startTime, endTime, aspectRatio, includeCaptions, captionText } = request;
+  const { startTime, endTime, aspectRatio, includeCaptions, captionText, metadata } = request;
   const duration = endTime - startTime;
 
   // Base command: extract clip
@@ -67,6 +76,25 @@ export function buildFFmpegCommand(request: ConformRequest): string {
   // Add captions if requested
   if (includeCaptions && captionText) {
     command += ` -vf "drawtext=text='${captionText}':fontsize=48:fontcolor=white:x=(w-text_w)/2:y=h-100"`;
+  }
+
+  // Add metadata if provided
+  if (metadata) {
+    if (metadata.title) {
+      command += ` -metadata title="${metadata.title}"`;
+    }
+    if (metadata.author) {
+      command += ` -metadata artist="${metadata.author}"`;
+    }
+    if (metadata.description) {
+      command += ` -metadata comment="${metadata.description}"`;
+    }
+    if (metadata.date) {
+      command += ` -metadata date="${metadata.date}"`;
+    }
+    if (metadata.keywords && metadata.keywords.length > 0) {
+      command += ` -metadata keywords="${metadata.keywords.join(', ')}"`;
+    }
   }
 
   // Output settings
