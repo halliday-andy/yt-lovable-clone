@@ -1,11 +1,42 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { ArrowRight, Video } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+
+interface VideoItem {
+  id: string;
+  title: string;
+  status: string;
+  created_at: string;
+  thumbnail_url?: string;
+  duration_seconds?: number;
+}
 
 export function RecentVideos() {
-  // TODO: Fetch from Supabase
-  const videos: { id: string; title: string; status: string; created_at: string }[] = [];
+  const [videos, setVideos] = useState<VideoItem[]>([]);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchRecent() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from('videos')
+        .select('id, title, status, created_at, thumbnail_url, duration_seconds')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+
+      setVideos(data || []);
+    }
+
+    fetchRecent();
+  }, []);
 
   return (
     <Card>
@@ -28,22 +59,41 @@ export function RecentVideos() {
         ) : (
           <>
             <div className="space-y-4">
-              {videos.map((video) => (
-                <div
-                  key={video.id}
-                  className="flex items-center justify-between rounded-lg border p-4"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="h-16 w-24 rounded bg-muted" />
-                    <div>
-                      <p className="font-medium">{video.title}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {video.status} • {video.created_at}
-                      </p>
+              {videos.map((video) => {
+                const uploadedDate = new Date(video.created_at).toLocaleDateString();
+                const durationMin = video.duration_seconds
+                  ? Math.floor(video.duration_seconds / 60)
+                  : null;
+
+                return (
+                  <div
+                    key={video.id}
+                    className="flex items-center justify-between rounded-lg border p-4 hover:bg-muted/50 transition-colors cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4">
+                      {video.thumbnail_url ? (
+                        <img
+                          src={video.thumbnail_url}
+                          alt={video.title}
+                          className="h-16 w-24 rounded object-cover"
+                        />
+                      ) : (
+                        <div className="h-16 w-24 rounded bg-muted flex items-center justify-center">
+                          <Video className="h-6 w-6 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium">{video.title}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {video.status}
+                          {durationMin && ` • ${durationMin} min`}
+                          {` • ${uploadedDate}`}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
             <div className="mt-4 flex justify-end">
               <Button variant="ghost" asChild>

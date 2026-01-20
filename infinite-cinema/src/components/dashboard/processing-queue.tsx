@@ -1,6 +1,10 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, Loader2, Clock } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
 import {
   estimateProcessingTime,
   formatEstimatedTime,
@@ -14,11 +18,54 @@ interface ProcessingVideo {
   progress: number;
   duration_seconds?: number;
   started_at?: string;
+  current_step?: string;
 }
 
 export function ProcessingQueue() {
-  // TODO: Fetch from Supabase
-  const processingVideos: ProcessingVideo[] = [];
+  const [processingVideos, setProcessingVideos] = useState<ProcessingVideo[]>([]);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function fetchProcessing() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // Fetch videos that are currently processing
+      const { data: videos } = await supabase
+        .from('videos')
+        .select('id, title, status, status_message, duration_seconds, created_at')
+        .eq('user_id', user.id)
+        .in('status', ['UPLOADING', 'PROCESSING', 'TRANSCRIBING', 'ANALYZING', 'INDEXING'])
+        .order('created_at', { ascending: false });
+
+      // Fetch processing checkpoints for progress
+      const videoIds = videos?.map(v => v.id) || [];
+      const { data: checkpoints } = await supabase
+        .from('processing_checkpoints')
+        .select('video_id, current_step, progress_percentage')
+        .in('video_id', videoIds);
+
+      // Merge data
+      const merged = videos?.map(video => {
+        const checkpoint = checkpoints?.find(cp => cp.video_id === video.id);
+        return {
+          id: video.id,
+          title: video.title,
+          status: video.status_message || video.status,
+          progress: checkpoint?.progress_percentage || 0,
+          duration_seconds: video.duration_seconds,
+          started_at: video.created_at,
+          current_step: checkpoint?.current_step,
+        };
+      }) || [];
+
+      setProcessingVideos(merged);
+    }
+
+    fetchProcessing();
+    const interval = setInterval(fetchProcessing, 5000); // Poll every 5s
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <Card>
