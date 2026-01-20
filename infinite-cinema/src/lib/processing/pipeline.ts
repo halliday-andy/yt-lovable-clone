@@ -98,7 +98,9 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     // STEP 3: Segment into narrative blocks
     console.log(`📋 STEP 3/6: Segmenting video into narrative blocks...`);
     try {
-      const segmentationResult = await segmentVideo(videoId, transcript.full_text, durationSeconds);
+      // TODO (Task 3): This pipeline.ts is deprecated - use video-processing-worker.ts instead
+      // For now, pass empty string as video path (will only use transcript, no visual analysis)
+      const segmentationResult = await segmentVideo(videoId, '', transcript.full_text, durationSeconds);
       result.steps.segmentation = true;
       console.log(`✅ Segmentation complete: ${segmentationResult.blocks.length} blocks created\n`);
     } catch (error) {

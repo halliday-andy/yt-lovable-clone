@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { analyzeWithLowThinking } from '@/lib/ai/gemini';
+import { analyzeVideoWithLowThinking } from '@/lib/ai/gemini';
 
 export interface NarrativeBlock {
   start_time: number;
@@ -60,12 +60,14 @@ RULES:
 /**
  * Segment video into narrative blocks using Gemini
  * @param videoId Video UUID
+ * @param videoFilePath Path to the full master video file
  * @param transcriptText Full transcript text
  * @param durationSeconds Video duration in seconds
  * @returns Segmentation result with blocks
  */
 export async function segmentVideo(
   videoId: string,
+  videoFilePath: string,
   transcriptText: string,
   durationSeconds: number
 ): Promise<SegmentationResult> {
@@ -84,8 +86,8 @@ export async function segmentVideo(
     // Generate prompt
     const prompt = getSegmentationPrompt(transcriptText, durationSeconds);
 
-    // Call Gemini with LOW thinking level
-    const result = await analyzeWithLowThinking<SegmentationResult>(prompt);
+    // Upload video to Gemini and analyze with LOW thinking level
+    const result = await analyzeVideoWithLowThinking<SegmentationResult>(videoFilePath, prompt);
 
     // Validate result
     if (!result.blocks || !Array.isArray(result.blocks)) {

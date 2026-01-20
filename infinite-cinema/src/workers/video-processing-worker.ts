@@ -21,7 +21,7 @@ import {
   initializeProcessingSegments,
   getSegmentProgress,
 } from '../lib/processing/segment-processor';
-import { downloadAndTranscribe } from '../lib/processing/transcription';
+import { transcribeAndStore } from '../lib/processing/transcription';
 import { segmentVideo } from '../lib/processing/segmentation';
 import { atomizeVideo } from '../lib/processing/atomization';
 import { runSafetyAudit } from '../lib/processing/safety-audit';
@@ -79,111 +79,105 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       })
       .eq('id', videoId);
 
-    // Step 3: Calculate segments
-    await job.updateProgress(15);
-    const segments = calculateSegments(videoMetadata.duration);
-    console.log(`📦 Split into ${segments.length} segments (5 min each)`);
-
-    // Initialize segments in database
-    await initializeProcessingSegments(videoId, segments);
-
-    // Create checkpoint
+    // Step 3: Transcription (using FULL master file)
+    await job.updateProgress(20);
     await supabase
       .from('processing_checkpoints')
       .upsert({
         video_id: videoId,
-        current_step: 'PROXY',
-        total_segments: segments.length,
-        completed_segments: 0,
-        progress_percentage: 15,
+        current_step: 'TRANSCRIPTION',
+        progress_percentage: 20,
       });
 
-    // Step 4: Process each segment
-    console.log(`\n🎬 Processing ${segments.length} segments...`);
-    for (let i = 0; i < segments.length; i++) {
-      const segment = segments[i];
-      console.log(`\nSegment ${i + 1}/${segments.length}: ${segment.startTime}s - ${segment.endTime}s`);
+    console.log(`\n🎙️  Transcribing full video with ElevenLabs Scribe...`);
+    const transcriptionResult = await transcribeAndStore(videoId, userId, masterPath);
+    console.log(`✅ Transcription complete: ${transcriptionResult.wordCount} words`);
 
-      await processVideoSegment(videoId, userId, s3MasterKey, segment, masterPath);
-
-      // Update progress
-      const completedSegments = i + 1;
-      const segmentProgress = 15 + Math.round((completedSegments / segments.length) * 30); // 15-45%
-      await job.updateProgress(segmentProgress);
-
-      // Update checkpoint
-      await supabase
-        .from('processing_checkpoints')
-        .update({
-          completed_segments: completedSegments,
-          last_segment_processed: i,
-          progress_percentage: segmentProgress,
-        })
-        .eq('video_id', videoId);
-    }
-
-    console.log(`\n✅ All segments processed!`);
-
-    // Cleanup master file (segments already uploaded)
-    if (tempDir) {
-      await cleanupTempDir(tempDir);
-      tempDir = null;
-    }
-
-    // Step 5: Transcription (uses segments from Supabase)
-    await job.updateProgress(50);
-    await supabase
-      .from('processing_checkpoints')
-      .update({
-        current_step: 'TRANSCRIPTION',
-        progress_percentage: 50,
-      })
-      .eq('video_id', videoId);
-
-    console.log(`\n🎙️  Transcribing...`);
-    // Note: transcription will need to be updated to use segments
-    // For now, skip transcription to complete the architecture
-    console.log(`⚠️  Transcription skipped (needs segment support)`);
-
-    // Step 6: Segmentation
-    await job.updateProgress(60);
+    // Step 4: Segmentation (using FULL master file + transcript)
+    await job.updateProgress(40);
     await supabase
       .from('processing_checkpoints')
       .update({
         current_step: 'SEGMENTATION',
-        progress_percentage: 60,
+        progress_percentage: 40,
       })
       .eq('video_id', videoId);
 
-    console.log(`\n📋 Segmenting...`);
-    // Skip for now
-    console.log(`⚠️  Segmentation skipped (needs transcript)`);
+    console.log(`\n📋 Segmenting video into narrative blocks...`);
+    const segmentationResult = await segmentVideo(
+      videoId,
+      masterPath,  // ✅ Pass FULL video file
+      transcriptionResult.fullText,
+      videoMetadata.duration
+    );
+    console.log(`✅ Segmentation complete: ${segmentationResult.blocks.length} narrative blocks`);
 
-    // Step 7: Atomization
-    await job.updateProgress(70);
+    // Step 5: Atomization (process each narrative block)
+    await job.updateProgress(50);
     await supabase
       .from('processing_checkpoints')
       .update({
         current_step: 'ATOMIZATION',
+        progress_percentage: 50,
+      })
+      .eq('video_id', videoId);
+
+    console.log(`\n🔬 Atomizing ${segmentationResult.blocks.length} narrative blocks...`);
+    // TODO: Update atomizeVideo to accept masterPath and transcriptText (Task 3)
+    await atomizeVideo(videoId, userId);
+    console.log(`✅ Atomization complete`);
+
+    // Step 6: Safety audit
+    await job.updateProgress(70);
+    await supabase
+      .from('processing_checkpoints')
+      .update({
+        current_step: 'SAFETY_AUDIT',
         progress_percentage: 70,
       })
       .eq('video_id', videoId);
 
-    console.log(`\n🔬 Atomizing...`);
-    // Skip for now
-    console.log(`⚠️  Atomization skipped (needs transcript)`);
+    console.log(`\n🛡️  Running safety audit...`);
+    await runSafetyAudit(videoId);
+    console.log(`✅ Safety audit complete`);
 
-    // Step 8: Safety audit
+    // Step 7: Embeddings
     await job.updateProgress(80);
-    console.log(`\n🛡️  Safety audit...`);
-    // Skip for now
-    console.log(`⚠️  Safety audit skipped`);
+    await supabase
+      .from('processing_checkpoints')
+      .update({
+        current_step: 'EMBEDDINGS',
+        progress_percentage: 80,
+      })
+      .eq('video_id', videoId);
 
-    // Step 9: Embeddings
+    console.log(`\n🔮 Generating search embeddings...`);
+    await generateAllEmbeddings(videoId);
+    console.log(`✅ Embeddings generated`);
+
+    // Step 8: Generate proxy segments for storage (AFTER atomization)
     await job.updateProgress(90);
-    console.log(`\n🔮 Generating embeddings...`);
-    // Skip for now
-    console.log(`⚠️  Embeddings skipped`);
+    await supabase
+      .from('processing_checkpoints')
+      .update({
+        current_step: 'PROXY_GENERATION',
+        progress_percentage: 90,
+      })
+      .eq('video_id', videoId);
+
+    console.log(`\n📦 Generating 480p proxy segments for storage...`);
+    const segments = calculateSegments(videoMetadata.duration);
+    for (let i = 0; i < segments.length; i++) {
+      const segment = segments[i];
+      await processVideoSegment(videoId, userId, s3MasterKey, segment, masterPath);
+    }
+    console.log(`✅ Proxy segments generated`);
+
+    // Cleanup master file
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+      tempDir = null;
+    }
 
     // Final: Mark as complete
     await job.updateProgress(100);
