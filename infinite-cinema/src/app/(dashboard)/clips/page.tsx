@@ -140,7 +140,7 @@ export default function ClipsPage() {
       {/* Ghost Editor */}
       {editingClip && (
         <GhostEditor
-          clip={editingClip}
+          clips={[editingClip]}
           onClose={() => setEditingClip(null)}
           onSave={() => {
             fetchClips();

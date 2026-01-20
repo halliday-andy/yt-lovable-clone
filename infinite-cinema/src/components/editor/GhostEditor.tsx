@@ -4,10 +4,26 @@ import { useState, useRef, useEffect } from 'react';
 import { TrimSlider } from './TrimSlider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Download, X } from 'lucide-react';
+import { Download, X, Trash2, GripVertical } from 'lucide-react';
 import type { SavedClipWithDetails, AspectRatio } from '@/lib/types/clips';
 
+interface ClipSettings {
+  clipId: string;
+  startTime: number;
+  endTime: number;
+  aspectRatio: AspectRatio;
+  includeCaptions: boolean;
+}
+
 interface GhostEditorProps {
+  clips: SavedClipWithDetails[]; // Now accepts multiple clips
+  onClose: () => void;
+  onSave?: (clipId: string, startTime: number, endTime: number) => void;
+  onExport?: (clips: ClipSettings[]) => void;
+}
+
+// For backwards compatibility with single clip mode
+interface SingleGhostEditorProps {
   clip: SavedClipWithDetails;
   onClose: () => void;
   onSave: (clipId: string, startTime: number, endTime: number) => void;
@@ -18,52 +34,82 @@ const CLIP_BUFFER = {
   AFTER_SECONDS: 10,
 };
 
-export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
+export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [clipSettings, setClipSettings] = useState<ClipSettings[]>(
+    clips.map(clip => ({
+      clipId: clip.id,
+      startTime: clip.custom_start_seconds ?? clip.atom?.start_time_seconds ?? 0,
+      endTime: clip.custom_end_seconds ?? clip.atom?.end_time_seconds ?? 0,
+      aspectRatio: clip.aspect_ratio,
+      includeCaptions: clip.include_captions,
+    }))
+  );
+  const [isSaving, setIsSaving] = useState(false);
 
-  const atomStart = clip.atom?.start_time_seconds ?? 0;
-  const atomEnd = clip.atom?.end_time_seconds ?? 0;
+  const currentClip = clips[selectedIndex];
+  const currentSettings = clipSettings[selectedIndex];
 
+  const atomStart = currentClip.atom?.start_time_seconds ?? 0;
+  const atomEnd = currentClip.atom?.end_time_seconds ?? 0;
   const minTime = Math.max(0, atomStart - CLIP_BUFFER.BEFORE_SECONDS);
   const maxTime = atomEnd + CLIP_BUFFER.AFTER_SECONDS;
 
-  const [trimStart, setTrimStart] = useState(clip.custom_start_seconds ?? atomStart);
-  const [trimEnd, setTrimEnd] = useState(clip.custom_end_seconds ?? atomEnd);
-  const [aspectRatio, setAspectRatio] = useState<AspectRatio>(clip.aspect_ratio);
-  const [isSaving, setIsSaving] = useState(false);
-
   useEffect(() => {
-    if (videoRef.current && clip.video?.proxy_url) {
-      videoRef.current.currentTime = trimStart;
+    if (videoRef.current && currentClip.video?.proxy_url) {
+      videoRef.current.currentTime = currentSettings.startTime;
     }
-  }, [clip, trimStart]);
+  }, [currentClip, currentSettings, selectedIndex]);
 
   const handleTrimChange = (start: number, end: number) => {
-    setTrimStart(start);
-    setTrimEnd(end);
+    const updated = [...clipSettings];
+    updated[selectedIndex].startTime = start;
+    updated[selectedIndex].endTime = end;
+    setClipSettings(updated);
     if (videoRef.current) {
       videoRef.current.currentTime = start;
+    }
+  };
+
+  const handleAspectRatioChange = (ratio: AspectRatio) => {
+    const updated = [...clipSettings];
+    updated[selectedIndex].aspectRatio = ratio;
+    setClipSettings(updated);
+  };
+
+  const handleRemoveClip = (index: number) => {
+    if (clips.length === 1) {
+      alert('Cannot remove the last clip');
+      return;
+    }
+    const updatedSettings = clipSettings.filter((_, i) => i !== index);
+    setClipSettings(updatedSettings);
+    if (selectedIndex >= index && selectedIndex > 0) {
+      setSelectedIndex(selectedIndex - 1);
     }
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch(`/api/clips/${clip.id}`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          custom_start_seconds: trimStart,
-          custom_end_seconds: trimEnd,
-          aspect_ratio: aspectRatio,
-        }),
-      });
+      // Single clip mode - save to database
+      if (clips.length === 1 && onSave) {
+        const response = await fetch(`/api/clips/${currentClip.id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            custom_start_seconds: currentSettings.startTime,
+            custom_end_seconds: currentSettings.endTime,
+            aspect_ratio: currentSettings.aspectRatio,
+          }),
+        });
 
-      if (!response.ok) throw new Error('Failed to save changes');
-
-      onSave(clip.id, trimStart, trimEnd);
+        if (!response.ok) throw new Error('Failed to save changes');
+        onSave(currentClip.id, currentSettings.startTime, currentSettings.endTime);
+      }
       onClose();
     } catch (error) {
       console.error('Save error:', error);
@@ -73,8 +119,38 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
     }
   };
 
+  const handleExport = async () => {
+    if (onExport) {
+      onExport(clipSettings);
+    } else {
+      // Default: export compilation
+      setIsSaving(true);
+      try {
+        const response = await fetch('/api/clips/export-compilation', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ clips: clipSettings }),
+        });
+
+        if (!response.ok) throw new Error('Export failed');
+
+        const result = await response.json();
+        // Trigger download
+        window.open(result.downloadUrl, '_blank');
+        onClose();
+      } catch (error) {
+        console.error('Export error:', error);
+        alert(error instanceof Error ? error.message : 'Export failed');
+      } finally {
+        setIsSaving(false);
+      }
+    }
+  };
+
   const getAspectRatioClass = () => {
-    switch (aspectRatio) {
+    switch (currentSettings.aspectRatio) {
       case '9:16':
         return 'aspect-[9/16]';
       case '1:1':
@@ -84,6 +160,11 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
     }
   };
 
+  const totalDuration = clipSettings.reduce(
+    (sum, s) => sum + (s.endTime - s.startTime),
+    0
+  );
+
   return (
     <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
       <div className="bg-background rounded-lg w-full max-w-6xl max-h-[90vh] overflow-y-auto">
@@ -91,9 +172,13 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
         <div className="flex items-center justify-between p-4 border-b">
           <div>
             <h2 className="text-2xl font-bold">Ghost Editor</h2>
-            {clip.video && (
-              <p className="text-sm text-muted-foreground">{clip.video.title}</p>
-            )}
+            {clips.length > 1 ? (
+              <p className="text-sm text-muted-foreground">
+                {clips.length} clips • {Math.floor(totalDuration / 60)}:{String(Math.floor(totalDuration % 60)).padStart(2, '0')} total
+              </p>
+            ) : currentClip.video ? (
+              <p className="text-sm text-muted-foreground">{currentClip.video.title}</p>
+            ) : null}
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="h-4 w-4" />
@@ -101,13 +186,59 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
         </div>
 
         <div className="p-6 space-y-6">
+          {/* Timeline - only show for multiple clips */}
+          {clips.length > 1 && (
+            <div className="space-y-2">
+              <h3 className="font-semibold">Timeline</h3>
+              <div className="flex gap-2 overflow-x-auto pb-2">
+                {clips.map((clip, index) => {
+                  const settings = clipSettings[index];
+                  if (!settings) return null;
+                  const duration = settings.endTime - settings.startTime;
+                  return (
+                    <div
+                      key={clip.id}
+                      className={`flex-shrink-0 p-3 rounded-lg border-2 cursor-pointer transition-colors ${
+                        selectedIndex === index
+                          ? 'border-primary bg-primary/10'
+                          : 'border-border hover:border-primary/50'
+                      }`}
+                      onClick={() => setSelectedIndex(index)}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <GripVertical className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm font-medium">Clip {index + 1}</span>
+                        {clips.length > 1 && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 p-0 ml-auto"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleRemoveClip(index);
+                            }}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {Math.floor(duration)}s • {settings.aspectRatio}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Video Preview */}
           <div className="flex justify-center bg-black rounded-lg overflow-hidden">
-            {clip.video?.proxy_url ? (
+            {currentClip.video?.proxy_url ? (
               <div className={`relative ${getAspectRatioClass()} w-full max-w-3xl`}>
                 <video
                   ref={videoRef}
-                  src={`${clip.video.proxy_url}#t=${minTime}`}
+                  src={`${currentClip.video.proxy_url}#t=${minTime}`}
                   controls
                   className="w-full h-full"
                   preload="metadata"
@@ -124,12 +255,12 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
 
           {/* Trim Slider */}
           <div className="space-y-4">
-            <h3 className="font-semibold">Trim Clip</h3>
+            <h3 className="font-semibold">Trim Clip {clips.length > 1 && `${selectedIndex + 1}`}</h3>
             <TrimSlider
               minTime={minTime}
               maxTime={maxTime}
-              startTime={trimStart}
-              endTime={trimEnd}
+              startTime={currentSettings.startTime}
+              endTime={currentSettings.endTime}
               onTrimChange={handleTrimChange}
             />
           </div>
@@ -141,9 +272,9 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
               {(['16:9', '9:16', '1:1'] as AspectRatio[]).map((ratio) => (
                 <Badge
                   key={ratio}
-                  variant={aspectRatio === ratio ? 'default' : 'outline'}
+                  variant={currentSettings.aspectRatio === ratio ? 'default' : 'outline'}
                   className="cursor-pointer"
-                  onClick={() => setAspectRatio(ratio)}
+                  onClick={() => handleAspectRatioChange(ratio)}
                 >
                   {ratio}
                 </Badge>
@@ -152,14 +283,14 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
           </div>
 
           {/* Clip Info */}
-          {clip.atom && (
+          {currentClip.atom && (
             <div className="space-y-2">
               <h3 className="font-semibold">Clip Details</h3>
               <div className="text-sm space-y-1">
-                <p><strong>Action:</strong> {clip.atom.action}</p>
-                {clip.atom.transcript_excerpt && (
+                <p><strong>Action:</strong> {currentClip.atom.action}</p>
+                {currentClip.atom.transcript_excerpt && (
                   <p className="text-muted-foreground italic">
-                    &ldquo;{clip.atom.transcript_excerpt}&rdquo;
+                    &ldquo;{currentClip.atom.transcript_excerpt}&rdquo;
                   </p>
                 )}
               </div>
@@ -171,13 +302,31 @@ export function GhostEditor({ clip, onClose, onSave }: GhostEditorProps) {
             <Button variant="outline" onClick={onClose} disabled={isSaving}>
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={isSaving}>
-              <Download className="mr-2 h-4 w-4" />
-              {isSaving ? 'Saving...' : 'Save Changes'}
-            </Button>
+            {clips.length === 1 && onSave ? (
+              <Button onClick={handleSave} disabled={isSaving}>
+                <Download className="mr-2 h-4 w-4" />
+                {isSaving ? 'Saving...' : 'Save Changes'}
+              </Button>
+            ) : (
+              <Button onClick={handleExport} disabled={isSaving}>
+                <Download className="mr-2 h-4 w-4" />
+                {isSaving ? 'Exporting...' : `Export Compilation (${clips.length} clips)`}
+              </Button>
+            )}
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+// Backwards compatibility wrapper for single clip mode
+export function SingleClipGhostEditor({ clip, onClose, onSave }: SingleGhostEditorProps) {
+  return (
+    <GhostEditor
+      clips={[clip]}
+      onClose={onClose}
+      onSave={onSave}
+    />
   );
 }
