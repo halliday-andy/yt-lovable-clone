@@ -46,6 +46,9 @@ export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorPro
       includeCaptions: clip.include_captions,
     }))
   );
+  const [faceTrackingEnabled, setFaceTrackingEnabled] = useState(true);
+  const [cropOffsetX, setCropOffsetX] = useState(0); // -100 to +100
+  const [cropOffsetY, setCropOffsetY] = useState(0); // -100 to +100
   const [isSaving, setIsSaving] = useState(false);
 
   const currentClip = clips[selectedIndex];
@@ -281,6 +284,70 @@ export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorPro
               ))}
             </div>
           </div>
+
+          {/* Face Tracking for 9:16 */}
+          {currentSettings.aspectRatio === '9:16' && (
+            <div className="space-y-4 border-t pt-4">
+              <h3 className="font-semibold">9:16 Crop Settings</h3>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="faceTracking"
+                  checked={faceTrackingEnabled}
+                  onChange={(e) => setFaceTrackingEnabled(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                <label htmlFor="faceTracking" className="text-sm font-medium">
+                  Smart Face Tracking
+                </label>
+              </div>
+
+              {faceTrackingEnabled && (
+                <div className="space-y-3 pl-6">
+                  <div className="space-y-2">
+                    <label className="text-sm text-muted-foreground">
+                      Horizontal Position
+                    </label>
+                    <input
+                      type="range"
+                      min="-100"
+                      max="100"
+                      value={cropOffsetX}
+                      onChange={(e) => setCropOffsetX(Number(e.target.value))}
+                      className="w-full"
+                    />
+                    <p className="text-xs text-muted-foreground text-center">
+                      {cropOffsetX > 0 ? `${cropOffsetX}% Right` : cropOffsetX < 0 ? `${Math.abs(cropOffsetX)}% Left` : 'Center'}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm text-muted-foreground">
+                      Vertical Position
+                    </label>
+                    <input
+                      type="range"
+                      min="-100"
+                      max="100"
+                      value={cropOffsetY}
+                      onChange={(e) => setCropOffsetY(Number(e.target.value))}
+                      className="w-full"
+                    />
+                    <p className="text-xs text-muted-foreground text-center">
+                      {cropOffsetY > 0 ? `${cropOffsetY}% Down` : cropOffsetY < 0 ? `${Math.abs(cropOffsetY)}% Up` : 'Center'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <p className="text-xs text-muted-foreground">
+                {faceTrackingEnabled
+                  ? 'Crop will automatically follow detected faces with smooth tracking'
+                  : 'Using center crop (face tracking disabled)'}
+              </p>
+            </div>
+          )}
 
           {/* Clip Info */}
           {currentClip.atom && (
