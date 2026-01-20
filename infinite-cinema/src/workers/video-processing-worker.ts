@@ -123,8 +123,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       .eq('video_id', videoId);
 
     console.log(`\n🔬 Atomizing ${segmentationResult.blocks.length} narrative blocks...`);
-    // TODO: Update atomizeVideo to accept masterPath and transcriptText (Task 3)
-    await atomizeVideo(videoId, userId);
+    await atomizeVideo(videoId, userId, masterPath, tempDir);
     console.log(`✅ Atomization complete`);
 
     // Step 6: Safety audit

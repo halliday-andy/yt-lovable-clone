@@ -1,6 +1,11 @@
 import { createClient } from '@/lib/supabase/server';
-import { analyzeWithHighThinking } from '@/lib/ai/gemini';
+import { analyzeVideoWithHighThinking } from '@/lib/ai/gemini';
 import { getNarrativeBlocks, type NarrativeBlock } from './segmentation';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import path from 'path';
+
+const execAsync = promisify(exec);
 
 export interface Atom {
   start_time: number;
@@ -48,6 +53,38 @@ async function getResolvedEntities(userId: string): Promise<Array<{ name: string
     uuid: entity.id,
     type: entity.type,
   }));
+}
+
+/**
+ * Extract a block from master video as a separate video file
+ * Fast copy operation without re-encoding
+ * @param masterPath Path to master video file
+ * @param block Narrative block definition
+ * @param outputPath Output path for block video
+ */
+async function extractBlockVideo(
+  masterPath: string,
+  block: NarrativeBlock,
+  outputPath: string
+): Promise<void> {
+  const duration = block.end_time - block.start_time;
+
+  // Use FFmpeg with stream copy for fast extraction
+  const command = [
+    'ffmpeg',
+    '-ss', block.start_time.toString(),
+    '-t', duration.toString(),
+    '-i', `"${masterPath}"`,
+    '-c', 'copy',  // Fast copy, no re-encoding
+    '-avoid_negative_ts', '1',  // Fix timestamp issues
+    `"${outputPath}"`,
+  ].join(' ');
+
+  try {
+    await execAsync(command);
+  } catch (error) {
+    throw new Error(`Failed to extract block video: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 /**
@@ -169,6 +206,7 @@ GUIDELINES:
 async function atomizeBlock(
   videoId: string,
   userId: string,
+  blockVideoPath: string,
   block: NarrativeBlock,
   resolvedEntities: Array<{ name: string; uuid: string; type: string }>
 ): Promise<AtomizationResult> {
@@ -193,8 +231,8 @@ async function atomizeBlock(
     block.description
   );
 
-  // Call Gemini with HIGH thinking level
-  const result = await analyzeWithHighThinking<AtomizationResult>(prompt);
+  // Upload block video to Gemini and analyze with HIGH thinking level
+  const result = await analyzeVideoWithHighThinking<AtomizationResult>(blockVideoPath, prompt);
 
   return result;
 }
@@ -203,9 +241,16 @@ async function atomizeBlock(
  * Atomize entire video by processing all narrative blocks
  * @param videoId Video UUID
  * @param userId User UUID
+ * @param masterPath Path to the master video file
+ * @param tempDir Temporary directory for block extraction
  * @returns Total count of atoms created
  */
-export async function atomizeVideo(videoId: string, userId: string): Promise<number> {
+export async function atomizeVideo(
+  videoId: string,
+  userId: string,
+  masterPath: string,
+  tempDir: string
+): Promise<number> {
   const supabase = await createClient();
 
   // Update status
@@ -238,8 +283,12 @@ export async function atomizeVideo(videoId: string, userId: string): Promise<num
 
       console.log(`[Atomization ${videoId}] Block ${i + 1}/${blocks.length}: ${block.title}`);
 
-      // Atomize block
-      const result = await atomizeBlock(videoId, userId, block, resolvedEntities);
+      // Extract block as video file
+      const blockVideoPath = path.join(tempDir, `block-${i}.mp4`);
+      await extractBlockVideo(masterPath, block, blockVideoPath);
+
+      // Atomize block with video
+      const result = await atomizeBlock(videoId, userId, blockVideoPath, block, resolvedEntities);
 
       // Store atoms in database
       for (const atom of result.atoms) {

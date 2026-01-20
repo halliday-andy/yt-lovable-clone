@@ -111,7 +111,9 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     // STEP 4: Atomize (extract searchable moments)
     console.log(`🔬 STEP 4/6: Extracting searchable atoms with deep analysis...`);
     try {
-      const atomsCount = await atomizeVideo(videoId, userId);
+      // TODO (Task 3): This pipeline.ts is deprecated - use video-processing-worker.ts instead
+      // For now, pass empty strings as placeholders (atomization will fail gracefully)
+      const atomsCount = await atomizeVideo(videoId, userId, '', '/tmp');
       result.steps.atomization = true;
       result.atomsCreated = atomsCount;
       console.log(`✅ Atomization complete: ${atomsCount} atoms extracted\n`);
