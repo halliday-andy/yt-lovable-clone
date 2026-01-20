@@ -1,7 +1,8 @@
 {
-  "name": "infinite-cinema",
-  "version": "0.1.0",
+  "name": "haiya-ai",
+  "version": "1.0.0",
   "private": true,
+  "description": "AI-powered email personalization at scale",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -44,7 +44,8 @@
       "Bash(npm test)",
       "Bash(node scripts/setup-storage.js:*)",
       "Bash(node scripts/apply-storage-policies.js:*)",
-      "Bash(node scripts/update-bucket-size.js:*)"
+      "Bash(node scripts/update-bucket-size.js:*)",
+      "Bash(timeout 5 tail:*)"
     ]
   }
 }
