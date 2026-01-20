@@ -8,6 +8,7 @@
 import { streamDownloadFromS3 } from '@/lib/storage/s3-stream';
 import { createClient } from '@/lib/supabase/server';
 import { createTempDir, cleanupTempDir } from '@/lib/processing/ffmpeg';
+import { buildDynamicCropFilter, type CropWindow } from '@/lib/processing/face-detection';
 import path from 'path';
 import { promises as fs } from 'fs';
 import { exec } from 'child_process';
@@ -33,6 +34,10 @@ export interface ConformRequest {
   includeCaptions: boolean;
   captionText?: string;
   metadata?: ConformMetadata;
+  enableFaceTracking?: boolean;
+  faceTrackingData?: CropWindow[];
+  cropOffsetX?: number; // -100 to +100
+  cropOffsetY?: number; // -100 to +100
 }
 
 export interface ConformResult {
@@ -121,7 +126,7 @@ export async function conformClip(request: ConformRequest): Promise<ConformResul
  * FFmpeg command builder for conform operations
  */
 export function buildFFmpegCommand(request: ConformRequest): string {
-  const { startTime, endTime, aspectRatio, includeCaptions, captionText, metadata } = request;
+  const { startTime, endTime, aspectRatio, includeCaptions, captionText, metadata, enableFaceTracking, faceTrackingData } = request;
   const duration = endTime - startTime;
 
   // Base command: extract clip
@@ -129,7 +134,14 @@ export function buildFFmpegCommand(request: ConformRequest): string {
 
   // Apply aspect ratio scaling/cropping
   if (aspectRatio === '9:16') {
-    command += ` -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"`;
+    // Check if face tracking is enabled and we have face data
+    if (enableFaceTracking && faceTrackingData && faceTrackingData.length > 0) {
+      const cropFilter = buildDynamicCropFilter(faceTrackingData);
+      command += ` -vf "${cropFilter}"`;
+    } else {
+      // Fallback to center crop
+      command += ` -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"`;
+    }
   } else if (aspectRatio === '1:1') {
     command += ` -vf "scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080"`;
   } else {
