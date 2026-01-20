@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowRight, Video } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
@@ -18,7 +19,7 @@ interface VideoItem {
 
 export function RecentVideos() {
   const [videos, setVideos] = useState<VideoItem[]>([]);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     async function fetchRecent() {
@@ -36,7 +37,7 @@ export function RecentVideos() {
     }
 
     fetchRecent();
-  }, []);
+  }, [supabase]);
 
   return (
     <Card>
@@ -72,11 +73,15 @@ export function RecentVideos() {
                   >
                     <div className="flex items-center gap-4">
                       {video.thumbnail_url ? (
-                        <img
-                          src={video.thumbnail_url}
-                          alt={video.title}
-                          className="h-16 w-24 rounded object-cover"
-                        />
+                        <div className="relative h-16 w-24 rounded overflow-hidden">
+                          <Image
+                            src={video.thumbnail_url}
+                            alt={video.title}
+                            fill
+                            className="object-cover"
+                            sizes="96px"
+                          />
+                        </div>
                       ) : (
                         <div className="h-16 w-24 rounded bg-muted flex items-center justify-center">
                           <Video className="h-6 w-6 text-muted-foreground" />

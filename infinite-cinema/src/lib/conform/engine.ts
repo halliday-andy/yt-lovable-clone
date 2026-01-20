@@ -59,6 +59,17 @@ export async function conformClip(request: ConformRequest): Promise<ConformResul
   let tempDir: string | null = null;
 
   try {
+    // Validate input
+    if (!request.s3MasterKey) {
+      throw new Error('Missing s3MasterKey in conform request');
+    }
+    if (!request.userId) {
+      throw new Error('Missing userId in conform request');
+    }
+    if (request.startTime < 0 || request.endTime <= request.startTime) {
+      throw new Error(`Invalid time range: ${request.startTime} - ${request.endTime}`);
+    }
+
     // Create temp directory
     tempDir = await createTempDir(`conform-${Date.now()}`);
 
@@ -188,6 +199,27 @@ export async function conformMultipleClips(clips: ConformRequest[]): Promise<Con
   let tempDir: string | null = null;
 
   try {
+    // Validate input
+    if (!clips || clips.length === 0) {
+      throw new Error('No clips provided for compilation');
+    }
+    if (clips.length > 50) {
+      throw new Error('Maximum 50 clips allowed per compilation');
+    }
+
+    // Validate all clips have required fields
+    clips.forEach((clip, index) => {
+      if (!clip.s3MasterKey) {
+        throw new Error(`Clip ${index + 1} missing s3MasterKey`);
+      }
+      if (!clip.userId) {
+        throw new Error(`Clip ${index + 1} missing userId`);
+      }
+      if (clip.startTime < 0 || clip.endTime <= clip.startTime) {
+        throw new Error(`Clip ${index + 1} has invalid time range: ${clip.startTime} - ${clip.endTime}`);
+      }
+    });
+
     tempDir = await createTempDir(`conform-multi-${Date.now()}`);
     const extractedClips: string[] = [];
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { CheckCircle2, Loader2, Clock } from 'lucide-react';
@@ -23,7 +23,7 @@ interface ProcessingVideo {
 
 export function ProcessingQueue() {
   const [processingVideos, setProcessingVideos] = useState<ProcessingVideo[]>([]);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     async function fetchProcessing() {
@@ -65,7 +65,7 @@ export function ProcessingQueue() {
     fetchProcessing();
     const interval = setInterval(fetchProcessing, 5000); // Poll every 5s
     return () => clearInterval(interval);
-  }, []);
+  }, [supabase]);
 
   return (
     <Card>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { EntityType } from '@/lib/types/database';
 
@@ -21,7 +21,7 @@ export function useEntities(typeFilter?: EntityType | 'all') {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchEntities = async () => {
+  const fetchEntities = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
@@ -42,11 +42,11 @@ export function useEntities(typeFilter?: EntityType | 'all') {
     } finally {
       setLoading(false);
     }
-  };
+  }, [typeFilter]);
 
   useEffect(() => {
     fetchEntities();
-  }, [typeFilter]);
+  }, [fetchEntities]);
 
   return { entities, loading, error, refetch: fetchEntities };
 }

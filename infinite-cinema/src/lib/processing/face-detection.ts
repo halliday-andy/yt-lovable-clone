@@ -72,6 +72,18 @@ export function smoothFaceTracking(
   videoWidth: number,
   videoHeight: number
 ): CropWindow[] {
+  // Validate input
+  if (!facePositions || facePositions.length === 0) {
+    console.warn('[Face Tracking] No face positions provided, returning empty crop windows');
+    return [];
+  }
+  if (targetWidth > videoWidth || targetHeight > videoHeight) {
+    throw new Error(`Target dimensions (${targetWidth}x${targetHeight}) exceed video dimensions (${videoWidth}x${videoHeight})`);
+  }
+  if (targetWidth <= 0 || targetHeight <= 0) {
+    throw new Error(`Invalid target dimensions: ${targetWidth}x${targetHeight}`);
+  }
+
   const cropWindows: CropWindow[] = [];
   const smoothingWindow = 30; // frames
 
@@ -113,8 +125,19 @@ export function smoothFaceTracking(
  * Creates smooth animated crop that follows face positions
  */
 export function buildDynamicCropFilter(cropWindows: CropWindow[]): string {
-  if (cropWindows.length === 0) {
+  if (!cropWindows || cropWindows.length === 0) {
+    console.warn('[Face Tracking] No crop windows provided, using center crop fallback');
     return 'crop=1080:1920:(iw-1080)/2:(ih-1920)/2'; // Center crop fallback
+  }
+
+  // Validate crop windows
+  for (const window of cropWindows) {
+    if (window.x < 0 || window.y < 0) {
+      console.warn(`[Face Tracking] Invalid crop window with negative coordinates: ${JSON.stringify(window)}`);
+    }
+    if (window.width <= 0 || window.height <= 0) {
+      throw new Error(`Invalid crop window dimensions: ${window.width}x${window.height}`);
+    }
   }
 
   // Build piecewise linear expressions for smooth transitions

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 
 interface TrimSliderProps {
   minTime: number;
@@ -33,7 +33,7 @@ export function TrimSlider({
     return ((time - minTime) / (maxTime - minTime)) * 100;
   };
 
-  const handleMouseMove = (e: MouseEvent) => {
+  const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!sliderRef.current || disabled) return;
 
     const rect = sliderRef.current.getBoundingClientRect();
@@ -47,12 +47,12 @@ export function TrimSlider({
       const newEnd = Math.max(startTime + 0.5, Math.min(time, maxTime));
       onTrimChange(startTime, newEnd);
     }
-  };
+  }, [isDraggingStart, isDraggingEnd, startTime, endTime, minTime, maxTime, onTrimChange, disabled]);
 
-  const handleMouseUp = () => {
+  const handleMouseUp = useCallback(() => {
     setIsDraggingStart(false);
     setIsDraggingEnd(false);
-  };
+  }, []);
 
   useEffect(() => {
     if (isDraggingStart || isDraggingEnd) {
@@ -63,7 +63,7 @@ export function TrimSlider({
         window.removeEventListener('mouseup', handleMouseUp);
       };
     }
-  }, [isDraggingStart, isDraggingEnd, startTime, endTime]);
+  }, [isDraggingStart, isDraggingEnd, handleMouseMove, handleMouseUp]);
 
   const startPercentage = getPercentage(startTime);
   const endPercentage = getPercentage(endTime);

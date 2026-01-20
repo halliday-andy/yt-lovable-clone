@@ -23,11 +23,43 @@ export async function streamDownloadFromS3(
     throw new Error('AWS_S3_BUCKET environment variable not set');
   }
 
+  if (!s3Key) {
+    throw new Error('S3 key cannot be empty');
+  }
+
+  if (!localPath) {
+    throw new Error('Local path cannot be empty');
+  }
+
+  console.log(`[S3 Download] Starting download: ${s3Key} -> ${localPath}`);
+
   // Get object from S3
   const command = new GetObjectCommand({
     Bucket: bucketName,
     Key: s3Key,
   });
+
+  try {
+    const response = await s3Client.send(command);
+
+    if (!response.Body) {
+      throw new Error('No response body from S3');
+    }
+
+    if (!response.ContentLength || response.ContentLength === 0) {
+      throw new Error(`S3 object ${s3Key} appears to be empty (ContentLength: ${response.ContentLength})`);
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      if (error.name === 'NoSuchKey') {
+        throw new Error(`S3 object not found: ${s3Key}`);
+      }
+      if (error.name === 'AccessDenied') {
+        throw new Error(`Access denied to S3 object: ${s3Key}`);
+      }
+    }
+    throw error;
+  }
 
   const response = await s3Client.send(command);
 
