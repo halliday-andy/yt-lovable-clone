@@ -166,3 +166,99 @@ export function buildFFmpegCommand(request: ConformRequest): string {
 
   return command;
 }
+
+/**
+ * Conform multiple clips and concatenate them into a single compilation
+ * @param clips Array of conform requests (one per clip)
+ * @returns Result with compilation URL
+ */
+export async function conformMultipleClips(clips: ConformRequest[]): Promise<ConformResult> {
+  let tempDir: string | null = null;
+
+  try {
+    tempDir = await createTempDir(`conform-multi-${Date.now()}`);
+    const extractedClips: string[] = [];
+
+    console.log(`[Conform Multi] Processing ${clips.length} clips`);
+
+    // Step 1: Extract each clip
+    for (let i = 0; i < clips.length; i++) {
+      const clip = clips[i];
+      console.log(`[Conform Multi] Clip ${i + 1}/${clips.length}: ${clip.startTime}s - ${clip.endTime}s`);
+
+      // Download master
+      const masterPath = path.join(tempDir, `master-${i}.mp4`);
+      await streamDownloadFromS3(clip.s3MasterKey, masterPath);
+
+      // Extract and transform clip
+      const clipPath = path.join(tempDir, `clip-${i}.mp4`);
+      const command = buildFFmpegCommand(clip)
+        .replace('input.mp4', `"${masterPath}"`)
+        .replace('output.mp4', `"${clipPath}"`);
+
+      await execAsync(command);
+      extractedClips.push(clipPath);
+    }
+
+    // Step 2: Create concat list file
+    const concatList = extractedClips.map(p => `file '${p}'`).join('\n');
+    const concatListPath = path.join(tempDir, 'concat.txt');
+    await fs.writeFile(concatListPath, concatList);
+
+    // Step 3: Concatenate all clips
+    const outputPath = path.join(tempDir, 'final.mp4');
+    const concatCommand = [
+      'ffmpeg',
+      '-f', 'concat',
+      '-safe', '0',
+      '-i', `"${concatListPath}"`,
+      '-c:v', 'libx264',
+      '-preset', 'fast',
+      '-crf', '23',
+      '-c:a', 'aac',
+      '-b:a', '128k',
+      `"${outputPath}"`
+    ].join(' ');
+
+    console.log(`[Conform Multi] Concatenating ${clips.length} clips...`);
+    await execAsync(concatCommand);
+
+    // Step 4: Get file stats
+    const stats = await fs.stat(outputPath);
+
+    // Step 5: Upload to Supabase Storage
+    const supabase = await createClient();
+    const fileName = `compilation-${Date.now()}.mp4`;
+    const storagePath = `${clips[0].userId}/compilations/${fileName}`;
+
+    console.log(`[Conform Multi] Uploading compilation: ${storagePath}`);
+    const fileBuffer = await fs.readFile(outputPath);
+    const { error: uploadError } = await supabase.storage
+      .from('videos')
+      .upload(storagePath, fileBuffer, { contentType: 'video/mp4' });
+
+    if (uploadError) {
+      throw new Error(`Upload failed: ${uploadError.message}`);
+    }
+
+    // Step 6: Get public URL
+    const { data: urlData } = supabase.storage.from('videos').getPublicUrl(storagePath);
+
+    // Cleanup
+    await cleanupTempDir(tempDir);
+
+    const totalDuration = clips.reduce((sum, c) => sum + (c.endTime - c.startTime), 0);
+    console.log(`[Conform Multi] Complete! Duration: ${totalDuration}s, URL: ${urlData.publicUrl}`);
+
+    return {
+      outputUrl: urlData.publicUrl,
+      duration: totalDuration,
+      fileSize: stats.size,
+    };
+  } catch (error) {
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+    throw error;
+  }
+}
