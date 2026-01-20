@@ -93,6 +93,26 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
     const transcriptionResult = await transcribeAndStore(videoId, userId, masterPath);
     console.log(`✅ Transcription complete: ${transcriptionResult.wordCount} words`);
 
+    // Store audio events (music, applause, laughter, silence)
+    if (transcriptionResult.audioEvents && transcriptionResult.audioEvents.length > 0) {
+      const { error: audioError } = await supabase
+        .from('audio_events')
+        .insert(
+          transcriptionResult.audioEvents.map(event => ({
+            video_id: videoId,
+            event_type: event.type,
+            start_time: event.start,
+            end_time: event.end,
+          }))
+        );
+
+      if (audioError) {
+        console.error('Failed to store audio events:', audioError);
+      } else {
+        console.log(`✅ Stored ${transcriptionResult.audioEvents.length} audio events`);
+      }
+    }
+
     // Step 4: Segmentation (using FULL master file + transcript)
     await job.updateProgress(40);
     await supabase
