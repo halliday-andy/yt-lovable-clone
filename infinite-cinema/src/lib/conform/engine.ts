@@ -5,6 +5,16 @@
  * Uses proxy timestamps to conform from high-quality masters.
  */
 
+import { streamDownloadFromS3 } from '@/lib/storage/s3-stream';
+import { createClient } from '@/lib/supabase/server';
+import { createTempDir, cleanupTempDir } from '@/lib/processing/ffmpeg';
+import path from 'path';
+import { promises as fs } from 'fs';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+
+const execAsync = promisify(exec);
+
 export interface ConformMetadata {
   title?: string;
   author?: string;
@@ -14,7 +24,9 @@ export interface ConformMetadata {
 }
 
 export interface ConformRequest {
-  masterUrl: string;
+  s3MasterKey: string;
+  userId: string;
+  masterUrl: string; // Keep for backwards compat
   startTime: number;
   endTime: number;
   aspectRatio: '16:9' | '9:16' | '1:1';
@@ -31,7 +43,6 @@ export interface ConformResult {
 
 /**
  * Conform a clip from master footage
- * In production, this would:
  * 1. Download master from S3 Glacier
  * 2. Use FFmpeg to extract clip
  * 3. Apply aspect ratio crop/scale
@@ -40,17 +51,70 @@ export interface ConformResult {
  * 6. Return download URL
  */
 export async function conformClip(request: ConformRequest): Promise<ConformResult> {
-  // TODO: Implement FFmpeg conform pipeline
-  // This is a placeholder for the actual conform engine
+  let tempDir: string | null = null;
 
-  console.log('Conform request:', request);
+  try {
+    // Create temp directory
+    tempDir = await createTempDir(`conform-${Date.now()}`);
 
-  // Simulated conform process
-  return {
-    outputUrl: request.masterUrl, // In production, this would be the conformed clip
-    duration: request.endTime - request.startTime,
-    fileSize: 0, // Would be calculated after conform
-  };
+    // Step 1: Download master from S3
+    console.log(`[Conform] Downloading master from S3: ${request.s3MasterKey}`);
+    const masterPath = path.join(tempDir, 'master.mp4');
+    await streamDownloadFromS3(request.s3MasterKey, masterPath);
+
+    // Step 2: Build FFmpeg command
+    const outputPath = path.join(tempDir, 'output.mp4');
+    const command = buildFFmpegCommand(request);
+
+    // Replace input/output placeholders
+    const finalCommand = command
+      .replace('input.mp4', `"${masterPath}"`)
+      .replace('output.mp4', `"${outputPath}"`);
+
+    // Step 3: Execute FFmpeg
+    console.log(`[Conform] Extracting clip: ${request.startTime}s - ${request.endTime}s`);
+    await execAsync(finalCommand);
+
+    // Step 4: Get file stats
+    const stats = await fs.stat(outputPath);
+    const fileSize = stats.size;
+
+    // Step 5: Upload to Supabase Storage
+    const supabase = await createClient();
+    const fileName = `conformed-${Date.now()}.mp4`;
+    const storagePath = `${request.userId}/conformed/${fileName}`;
+
+    console.log(`[Conform] Uploading to Supabase Storage: ${storagePath}`);
+    const fileBuffer = await fs.readFile(outputPath);
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('videos')
+      .upload(storagePath, fileBuffer, {
+        contentType: 'video/mp4',
+      });
+
+    if (uploadError) {
+      throw new Error(`Upload failed: ${uploadError.message}`);
+    }
+
+    // Step 6: Get public URL
+    const { data: urlData } = supabase.storage.from('videos').getPublicUrl(storagePath);
+
+    // Cleanup
+    await cleanupTempDir(tempDir);
+
+    console.log(`[Conform] Complete! URL: ${urlData.publicUrl}`);
+
+    return {
+      outputUrl: urlData.publicUrl,
+      duration: request.endTime - request.startTime,
+      fileSize,
+    };
+  } catch (error) {
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+    throw error;
+  }
 }
 
 /**

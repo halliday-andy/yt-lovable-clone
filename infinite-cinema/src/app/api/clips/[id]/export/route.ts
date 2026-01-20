@@ -44,6 +44,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
         ),
         video:atoms(
           videos(
+            s3_master_key,
             master_url,
             proxy_url
           )
@@ -60,10 +61,11 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Get master URL (or use proxy as fallback)
+    // Get S3 master key and URLs
+    const s3MasterKey = clip.video?.videos?.s3_master_key;
     const masterUrl = clip.video?.videos?.master_url || clip.video?.videos?.proxy_url;
 
-    if (!masterUrl) {
+    if (!s3MasterKey || !masterUrl) {
       return NextResponse.json(
         { error: 'Video file not available' },
         { status: 404 }
@@ -76,6 +78,8 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // Trigger conform process
     const result = await conformClip({
+      s3MasterKey,
+      userId: user.id,
       masterUrl,
       startTime,
       endTime,

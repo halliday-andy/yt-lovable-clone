@@ -5,6 +5,8 @@ describe('FFmpeg Conform Engine', () => {
   describe('buildFFmpegCommand', () => {
     it('should generate command for 16:9 aspect ratio', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 10.5,
         endTime: 25.3,
@@ -22,6 +24,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should generate command for 9:16 vertical aspect ratio', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -37,6 +41,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should generate command for 1:1 square aspect ratio', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 5,
         endTime: 15,
@@ -52,6 +58,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should include caption overlay when requested', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -70,6 +78,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should not include caption overlay when not requested', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -84,6 +94,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should calculate correct duration from timestamps', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 45.7,
         endTime: 92.3,
@@ -99,6 +111,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should include video codec settings', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -115,6 +129,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should include audio codec settings', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -130,6 +146,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should specify input and output files', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -145,6 +163,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should handle zero start time', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 30,
@@ -160,6 +180,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should handle fractional seconds precisely', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 12.345,
         endTime: 45.678,
@@ -176,6 +198,8 @@ describe('FFmpeg Conform Engine', () => {
 
     it('should handle captions with special characters safely', () => {
       const request = {
+        s3MasterKey: 'test-key',
+        userId: 'test-user',
         masterUrl: 'input.mp4',
         startTime: 0,
         endTime: 10,
@@ -193,6 +217,8 @@ describe('FFmpeg Conform Engine', () => {
     describe('Integration: Full command structure', () => {
       it('should generate complete valid FFmpeg command', () => {
         const request = {
+          s3MasterKey: 'test-key',
+          userId: 'test-user',
           masterUrl: 'input.mp4',
           startTime: 10,
           endTime: 20,
