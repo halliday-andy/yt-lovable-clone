@@ -1,0 +1,281 @@
+%%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#4F46E5','primaryTextColor':'#fff','primaryBorderColor':'#312E81','lineColor':'#6366F1','secondaryColor':'#10B981','tertiaryColor':'#F59E0B','background':'#F9FAFB','mainBkg':'#FFFFFF','secondBkg':'#EEF2FF','tertiaryBkg':'#FEF3C7','textColor':'#1F2937','fontSize':'14px'}}}%%
+
+graph TB
+    %% ============================================
+    %% PHASE 1: UPLOAD & STORAGE
+    %% ============================================
+
+    subgraph PHASE1["🎬 PHASE 1: Upload & Storage"]
+        style PHASE1 fill:#EEF2FF,stroke:#4F46E5,stroke-width:3px
+
+        A1[👤 User Uploads MP4<br/>+ YouTube Metadata]
+        A1 --> A2{📊 Video Size Check}
+
+        A2 -->|"Any Size"| A3[💾 Store Master in<br/>AWS S3 Glacier<br/>🔧 Tool: AWS SDK]
+
+        A3 --> A4[📝 Create Video Record<br/>status: UPLOADED]
+
+        A4 --> A5[🎥 Generate 480p Proxy<br/>🔧 Tool: FFmpeg<br/>scale=-2:480, CRF 23]
+
+        A5 --> A6[☁️ Upload Proxy to<br/>Supabase Storage]
+
+        A6 --> A7[🖼️ Extract Thumbnail<br/>🔧 Tool: FFmpeg<br/>@5 seconds]
+
+        A7 --> DB1[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: videos<br/>━━━━━━━━━<br/>✓ id, title, description<br/>✓ youtube_url, channel_id<br/>✓ s3_master_key<br/>✓ supabase_proxy_path<br/>✓ thumbnail_path<br/>✓ status: PROXY_READY<br/>✓ duration, resolution)]
+    end
+
+    %% ============================================
+    %% PHASE 2: MP3 CONVERSION & TRANSCRIPTION
+    %% ============================================
+
+    DB1 --> PHASE2
+
+    subgraph PHASE2["🎙️ PHASE 2: MP3 Conversion & Transcription"]
+        style PHASE2 fill:#D1FAE5,stroke:#10B981,stroke-width:3px
+
+        B1[🔄 Update Status<br/>TRANSCRIBING]
+
+        B1 --> B2[🎵 Convert to MP3<br/>🔧 Tool: FFmpeg<br/>━━━━━━━━━<br/>-vn -acodec libmp3lame<br/>-b:a 128k -ar 44100<br/>━━━━━━━━━<br/>📉 90% Size Reduction!<br/>145MB video → 12MB MP3]
+
+        B2 --> B3[📋 Fetch Cast List<br/>Known Entities]
+
+        B3 --> B4[🎤 Transcribe Audio<br/>🔧 API: ElevenLabs Scribe v2<br/>━━━━━━━━━<br/>✓ Speaker diarization<br/>✓ Audio event detection<br/>✓ Keyterms injection<br/>✓ Word-level timestamps<br/>✓ Confidence scores]
+
+        B4 --> B5[🧹 Cleanup Temp MP3]
+
+        B5 --> B6[💬 Group Words<br/>into Segments<br/>by speaker & pauses]
+
+        B6 --> DB2[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: transcripts<br/>━━━━━━━━━<br/>✓ video_id<br/>✓ full_text<br/>✓ segments JSON<br/>  - text, start, end<br/>  - speaker, confidence<br/>✓ language: en<br/>✓ service: elevenlabs_scribe_v2<br/>✓ word_count)]
+
+        DB2 --> B7[📝 Update Video<br/>status: ANALYZING<br/>transcript_json]
+    end
+
+    %% ============================================
+    %% PHASE 3: AI ANALYSIS - SEGMENTATION
+    %% ============================================
+
+    B7 --> PHASE3
+
+    subgraph PHASE3["🧠 PHASE 3: AI Segmentation"]
+        style PHASE3 fill:#FEF3C7,stroke:#F59E0B,stroke-width:3px
+
+        C1[🤖 Gemini 3 Pro Preview<br/>🔧 API: Google Generative AI<br/>━━━━━━━━━<br/>Thinking: LOW<br/>Task: Create Narrative Blocks]
+
+        C1 --> C2[📑 Segment Transcript<br/>into logical scenes<br/>30s - 5 min each]
+
+        C2 --> C3[🏷️ Label Each Block<br/>━━━━━━━━━<br/>✓ Title & description<br/>✓ Semantic label<br/>✓ Themes array<br/>✓ Dominant mood<br/>✓ Start/end times]
+
+        C3 --> DB3[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: narrative_blocks<br/>━━━━━━━━━<br/>✓ video_id, block_id<br/>✓ title, description<br/>✓ semantic_label<br/>  - Introduction<br/>  - Conflict<br/>  - Resolution<br/>✓ start/end times<br/>✓ themes array<br/>✓ mood<br/>✓ sequence_order<br/>✓ embedding vector(1536))]
+    end
+
+    %% ============================================
+    %% PHASE 4: ENTITY RESOLUTION
+    %% ============================================
+
+    DB3 --> PHASE4
+
+    subgraph PHASE4["🔍 PHASE 4: Entity Resolution"]
+        style PHASE4 fill:#E0E7FF,stroke:#6366F1,stroke-width:3px
+
+        D1[🤖 Gemini 3 Pro Preview<br/>Thinking: LOW<br/>Task: Link Entities]
+
+        D1 --> D2[📚 Load Cast List<br/>Existing Entities]
+
+        D2 --> D3{🔎 Entity Match?}
+
+        D3 -->|"Match Found"| D4[✅ Link to Existing<br/>entity_id]
+        D3 -->|"New Entity"| D5[🆕 Suggest New Entity<br/>with attributes]
+
+        D4 --> D6[💾 Update Junction]
+        D5 --> D6
+
+        D6 --> DB4[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: entities<br/>━━━━━━━━━<br/>✓ id, user_id<br/>✓ name, type<br/>  - PERSON<br/>  - LOCATION<br/>  - OBJECT<br/>  - CONCEPT<br/>✓ description<br/>✓ aliases array<br/>✓ attributes JSONB<br/>✓ embedding vector(1536)<br/>━━━━━━━━━<br/>TABLE: video_entities<br/>━━━━━━━━━<br/>✓ video_id, entity_id<br/>✓ role, mention_count<br/>✓ first_appearance_seconds<br/>✓ confidence)]
+    end
+
+    %% ============================================
+    %% PHASE 5: ATOMIZATION (The Magic!)
+    %% ============================================
+
+    DB4 --> PHASE5
+
+    subgraph PHASE5["✨ PHASE 5: Deep Atomization"]
+        style PHASE5 fill:#FCE7F3,stroke:#EC4899,stroke-width:3px
+
+        E1[🤖 Gemini 3 Pro Preview<br/>🔧 API: Google Generative AI<br/>━━━━━━━━━<br/>Thinking: HIGH 🧠<br/>Task: Extract Atoms<br/>━━━━━━━━━<br/>Dual Role Analysis:<br/>🎭 Psychologist<br/>🎬 Cinematographer]
+
+        E1 --> E2[🔬 Deep Analysis<br/>━━━━━━━━━<br/>For Each Moment:<br/>━━━━━━━━━<br/>🎭 PSYCHOLOGIST VIEW<br/>✓ What's REALLY happening?<br/>✓ Subtext vs surface<br/>✓ Thought signature<br/>✓ Emotional valence<br/>✓ Visual cues prediction<br/>━━━━━━━━━<br/>🎬 CINEMATOGRAPHER VIEW<br/>✓ Shot type<br/>✓ Camera movement<br/>✓ Camera angle<br/>✓ Lighting style<br/>✓ Audio texture]
+
+        E2 --> E3[💎 Create Atoms<br/>Subject → Action → Object<br/>━━━━━━━━━<br/>Example Atom:<br/>━━━━━━━━━<br/>Subject: Kara<br/>Action: Hesitates to eat<br/>Object: live octopus<br/>━━━━━━━━━<br/>Thought Signature:<br/>"Social pressure vs disgust<br/>trying to be polite"<br/>━━━━━━━━━<br/>Visual Cues:<br/>hand trembling<br/>forced smile<br/>avoiding eye contact<br/>━━━━━━━━━<br/>Emotion: fear<br/>Valence: negative<br/>Intensity: 0.8<br/>━━━━━━━━━<br/>Shot: Close Up<br/>Movement: Handheld<br/>Angle: Eye Level<br/>Lighting: Natural]
+
+        E3 --> E4[🏷️ Extract Keywords<br/>fear, hesitation,<br/>politeness, disgust,<br/>Korean food, octopus]
+
+        E4 --> DB5[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: atoms<br/>━━━━━━━━━<br/>✓ id, video_id, block_id<br/>✓ subject_entity_id, subject_text<br/>✓ action, object_text<br/>✓ object_entity_id<br/>━━━━━━━━━<br/>🎭 PSYCHOLOGY FIELDS<br/>✓ thought_signature<br/>✓ visual_cue_prediction<br/>✓ emotion<br/>✓ emotional_valence<br/>✓ emotion_intensity<br/>━━━━━━━━━<br/>🎬 CINEMATOGRAPHY FIELDS<br/>✓ shot_type<br/>✓ camera_movement<br/>✓ camera_angle<br/>✓ lighting<br/>✓ audio_texture<br/>━━━━━━━━━<br/>✓ start/end time_seconds<br/>✓ transcript_excerpt<br/>✓ search_keywords array<br/>✓ embedding vector(1536)<br/>✓ confidence)]
+    end
+
+    %% ============================================
+    %% PHASE 6: SAFETY AUDIT
+    %% ============================================
+
+    DB5 --> PHASE6
+
+    subgraph PHASE6["🛡️ PHASE 6: Safety Audit"]
+        style PHASE6 fill:#FEE2E2,stroke:#DC2626,stroke-width:3px
+
+        F1[🤖 Gemini Flash 2.0<br/>🔧 API: Google Generative AI<br/>━━━━━━━━━<br/>Cost-Optimized Model<br/>Task: Copyright/Brand Check]
+
+        F1 --> F2[🔍 Audit Each Atom<br/>━━━━━━━━━<br/>AUDIO ANALYSIS<br/>✓ Foreground music?<br/>✓ Song identification<br/>✓ Copyright holder<br/>━━━━━━━━━<br/>VISUAL ANALYSIS<br/>✓ Brand logos visible?<br/>✓ Trademark detection<br/>✓ Product placement<br/>━━━━━━━━━<br/>CONTENT ANALYSIS<br/>✓ Defamatory speech?<br/>✓ PII disclosed?<br/>✓ Hate speech?]
+
+        F2 --> F3[📊 Generate Safety Score<br/>━━━━━━━━━<br/>1.0 = Fully safe<br/>0.8-0.99 = Minor issues<br/>0.5-0.79 = Moderate<br/>0.0-0.49 = Major issues]
+
+        F3 --> F4[🚩 Set Flags<br/>copyright_flag<br/>brand_flag<br/>+ detailed reasons]
+
+        F4 --> DB6[(📦 Update atoms Table<br/>━━━━━━━━━<br/>✓ safety_score<br/>✓ copyright_flag<br/>✓ copyright_reason<br/>✓ brand_flag<br/>✓ brand_reason)]
+    end
+
+    %% ============================================
+    %% PHASE 7: EMBEDDING GENERATION
+    %% ============================================
+
+    DB6 --> PHASE7
+
+    subgraph PHASE7["🧲 PHASE 7: Vector Embeddings"]
+        style PHASE7 fill:#DBEAFE,stroke:#2563EB,stroke-width:3px
+
+        G1[🔤 Prepare Text for Embedding<br/>━━━━━━━━━<br/>Format:<br/>"Subject Action Object.<br/>Thought Signature.<br/>Emotion: emotion.<br/>transcript excerpt"]
+
+        G1 --> G2[🤖 OpenAI Embeddings<br/>🔧 API: OpenAI<br/>━━━━━━━━━<br/>Model: text-embedding-3-small<br/>Dimensions: 1536<br/>━━━━━━━━━<br/>Converts text to<br/>1536-dimensional vector<br/>for semantic similarity]
+
+        G2 --> G3[💾 Store Vectors<br/>in atoms.embedding]
+
+        G3 --> G4[📊 Create Vector Index<br/>USING ivfflat<br/>vector_cosine_ops]
+
+        G4 --> DB7[(📦 Supabase DB<br/>━━━━━━━━━<br/>atoms.embedding<br/>vector(1536)<br/>━━━━━━━━━<br/>INDEX: ivfflat<br/>Cosine similarity search<br/>Ultra-fast retrieval)]
+    end
+
+    %% ============================================
+    %% PHASE 8: READY FOR SEARCH
+    %% ============================================
+
+    DB7 --> PHASE8
+
+    subgraph PHASE8["🎉 PHASE 8: Searchable!"]
+        style PHASE8 fill:#D1FAE5,stroke:#059669,stroke-width:3px
+
+        H1[✅ Update Video Status<br/>status: READY<br/>processing_completed_at]
+
+        H1 --> H2[🔔 Notify User<br/>Video fully indexed<br/>Ready to search!]
+    end
+
+    %% ============================================
+    %% SEARCH & DISCOVERY
+    %% ============================================
+
+    H2 --> SEARCH
+
+    subgraph SEARCH["🔍 SEARCH & DISCOVERY ENGINE"]
+        style SEARCH fill:#FEF3C7,stroke:#D97706,stroke-width:3px
+
+        S1[👤 User Search Query<br/>━━━━━━━━━<br/>Example 1:<br/>"funny moment where<br/>Kara eats weird food"<br/>━━━━━━━━━<br/>Example 2:<br/>"tense situation with<br/>uncomfortable silence"<br/>━━━━━━━━━<br/>Example 3:<br/>"beautiful golden hour<br/>wide shots in Seoul"]
+
+        S1 --> S2[🤖 Query Expansion<br/>Gemini 3 Pro<br/>━━━━━━━━━<br/>Expands to:<br/>✓ Synonyms<br/>✓ Related concepts<br/>✓ Emotion filters<br/>✓ Entity matches<br/>✓ Cinematography tags]
+
+        S2 --> S3[🔤 Generate Query<br/>Embedding<br/>OpenAI API]
+
+        S3 --> S4[🔎 Vector Search<br/>━━━━━━━━━<br/>SELECT * FROM atoms<br/>ORDER BY embedding<br/><=> query_vector<br/>LIMIT 20]
+
+        S4 --> S5[🎯 Apply Filters<br/>━━━━━━━━━<br/>✓ Emotion match<br/>✓ Entity present<br/>✓ Safety score > 0.8<br/>✓ Shot type<br/>✓ Lighting<br/>✓ Time duration]
+
+        S5 --> S6[⭐ Rank Results<br/>by relevance + recency]
+
+        S6 --> RESULTS
+    end
+
+    %% ============================================
+    %% SEARCH RESULTS
+    %% ============================================
+
+    subgraph RESULTS["📊 SEARCH RESULTS"]
+        style RESULTS fill:#E0E7FF,stroke:#4F46E5,stroke-width:3px
+
+        R1["🎯 Top Matching Atoms<br/>━━━━━━━━━<br/>Atom 1:<br/>Video: Seoul Food Tour<br/>Time: 45.2s - 48.0s<br/>Subject: Kara<br/>Action: Hesitates to eat<br/>Object: live octopus<br/>Thought: disgust vs politeness<br/>Emotion: fear 0.8<br/>Shot: Close Up<br/>━━━━━━━━━<br/>Atom 2:<br/>Video: Seoul Food Tour<br/>Time: 127.5s - 131.8s<br/>Subject: Kara<br/>Action: Grimaces while chewing<br/>Object: fermented skate<br/>Thought: trying not to gag<br/>Emotion: disgust 0.9<br/>Shot: Medium<br/>━━━━━━━━━<br/>Atom 3:<br/>Video: Market Adventure<br/>Time: 203.1s - 207.4s<br/>Subject: Kara<br/>Action: Laughs nervously at<br/>Object: chicken feet<br/>Thought: cultural curiosity<br/>Emotion: mixed 0.6<br/>Shot: Close Up"]
+
+        R1 --> R2[👤 User Reviews Clips<br/>Watches preview in<br/>Ghost Editor]
+
+        R2 --> R3{✂️ Save Clip?}
+
+        R3 -->|"Yes"| R4[💾 Add to Saved Clips<br/>with trim adjustments<br/>━━━━━━━━━<br/>±10s buffer for context]
+
+        R3 -->|"No"| S1
+    end
+
+    %% ============================================
+    %% GHOST EDITOR & EXPORT
+    %% ============================================
+
+    R4 --> EXPORT
+
+    subgraph EXPORT["✂️ GHOST EDITOR & EXPORT"]
+        style EXPORT fill:#FCE7F3,stroke:#DB2777,stroke-width:3px
+
+        E5[🎬 Ghost Editor<br/>━━━━━━━━━<br/>Features:<br/>✓ Trim handles<br/>✓ Timeline preview<br/>✓ Multi-clip arrangement<br/>✓ Aspect ratio preview<br/>  - 16:9 original<br/>  - 9:16 vertical<br/>  - 1:1 square]
+
+        E5 --> E6[⚙️ Export Settings<br/>━━━━━━━━━<br/>✓ Aspect ratio select<br/>✓ Caption burn-in<br/>  - Auto-generated<br/>  - Word-level timing<br/>  - Styled overlay<br/>✓ Resolution<br/>✓ Format MP4]
+
+        E6 --> E7[📥 Download Master<br/>from S3 Glacier<br/>presigned URL]
+
+        E7 --> E8[🎬 Conform Clip<br/>🔧 Tool: FFmpeg<br/>━━━━━━━━━<br/>Extract exact timestamps<br/>from master file<br/>Apply aspect ratio crop<br/>Burn in captions<br/>Encode final MP4]
+
+        E8 --> E9[⬇️ User Downloads<br/>Ready for Social Media!<br/>━━━━━━━━━<br/>Perfect clips for:<br/>✓ TikTok<br/>✓ Instagram Reels<br/>✓ YouTube Shorts<br/>✓ Twitter]
+    end
+
+    %% ============================================
+    %% STORED CLIPS DATABASE
+    %% ============================================
+
+    R4 --> CLIPS_DB
+
+    subgraph CLIPS_DB["💾 SAVED CLIPS"]
+        style CLIPS_DB fill:#D1FAE5,stroke:#10B981,stroke-width:3px
+
+        CLIP_TABLE[(📦 Supabase DB<br/>━━━━━━━━━<br/>TABLE: saved_clips<br/>━━━━━━━━━<br/>✓ id, user_id<br/>✓ video_id, atom_id<br/>✓ title<br/>✓ start_time_seconds<br/>✓ end_time_seconds<br/>✓ trim_start adjust<br/>✓ trim_end adjust<br/>✓ aspect_ratio<br/>✓ caption_enabled<br/>✓ tags array<br/>✓ folder<br/>✓ created_at)]
+    end
+
+    %% ============================================
+    %% EXAMPLE QUERIES WITH RESULTS
+    %% ============================================
+
+    H2 --> EXAMPLES
+
+    subgraph EXAMPLES["💡 EXAMPLE SEARCH SCENARIOS"]
+        style EXAMPLES fill:#FEF3C7,stroke:#F59E0B,stroke-width:3px
+
+        EX1["🔍 QUERY 1: Emotional<br/>━━━━━━━━━<br/>User Query:<br/>'funny moment where<br/>Kara eats weird food'<br/>━━━━━━━━━<br/>Query Expansion:<br/>✓ funny → humor, comedy,<br/>  laughing, amusing<br/>✓ eats → trying, tasting,<br/>  consuming<br/>✓ weird food → unusual,<br/>  exotic, unfamiliar<br/>━━━━━━━━━<br/>Filters Applied:<br/>✓ emotion: joy, amusement,<br/>  disgust, surprise<br/>✓ subject_entity: Kara<br/>✓ action: eat, taste, try<br/>✓ emotional_valence:<br/>  mixed, negative<br/>━━━━━━━━━<br/>Results: 8 atoms found<br/>Best: octopus hesitation<br/>Score: 0.94 similarity"]
+
+        EX2["🔍 QUERY 2: Multi-Entity<br/>━━━━━━━━━<br/>User Query:<br/>'tense situation with<br/>uncomfortable silence'<br/>━━━━━━━━━<br/>Query Expansion:<br/>✓ tense → anxious,<br/>  awkward, strained<br/>✓ silence → quiet,<br/>  no talking, pause<br/>━━━━━━━━━<br/>Filters Applied:<br/>✓ emotion: anxiety, fear<br/>✓ emotional_valence: negative<br/>✓ audio_texture: silence,<br/>  ambient noise<br/>✓ mood: tense,<br/>  uncomfortable<br/>━━━━━━━━━<br/>Results: 12 atoms found<br/>Best: argument pause<br/>Score: 0.89 similarity"]
+
+        EX3["🔍 QUERY 3: Cinematography<br/>━━━━━━━━━<br/>User Query:<br/>'beautiful golden hour<br/>wide shots in Seoul'<br/>━━━━━━━━━<br/>Query Expansion:<br/>✓ beautiful → scenic,<br/>  stunning, gorgeous<br/>✓ golden hour →<br/>  sunset, warm lighting<br/>✓ wide shots → wide,<br/>  extreme wide, landscape<br/>━━━━━━━━━<br/>Filters Applied:<br/>✓ lighting: golden hour,<br/>  natural<br/>✓ shot_type: wide,<br/>  extreme wide<br/>✓ object_entity:<br/>  Seoul locations<br/>✓ emotional_valence:<br/>  positive, neutral<br/>━━━━━━━━━<br/>Results: 6 atoms found<br/>Best: Han River sunset<br/>Score: 0.92 similarity"]
+    end
+
+    %% ============================================
+    %% FINAL CONNECTIONS
+    %% ============================================
+
+    CLIPS_DB --> EXPORT
+
+    %% ============================================
+    %% STYLE DEFINITIONS
+    %% ============================================
+
+    classDef userNode fill:#4F46E5,stroke:#312E81,stroke-width:2px,color:#fff
+    classDef toolNode fill:#F59E0B,stroke:#D97706,stroke-width:2px,color:#000
+    classDef apiNode fill:#10B981,stroke:#059669,stroke-width:2px,color:#fff
+    classDef dbNode fill:#2563EB,stroke:#1E40AF,stroke-width:3px,color:#fff
+    classDef decisionNode fill:#EC4899,stroke:#BE185D,stroke-width:2px,color:#fff
+    classDef resultNode fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#fff
+
+    class A1,R2 userNode
+    class A3,A5,A7,B2,E8 toolNode
+    class B4,C1,D1,E1,F1,G2,S2,S3 apiNode
+    class DB1,DB2,DB3,DB4,DB5,DB6,DB7,CLIP_TABLE dbNode
+    class A2,D3,R3 decisionNode
+    class R1,EX1,EX2,EX3 resultNode

@@ -1,0 +1,152 @@
+graph TB
+    %% Simplified version optimized for LucidChart import
+    %% This creates a cleaner, more readable diagram
+
+    START([👤 User Uploads Video]) --> UPLOAD
+
+    subgraph UPLOAD["📦 PHASE 1: Storage"]
+        U1[Master → AWS S3 Glacier]
+        U2[Generate 480p Proxy FFmpeg]
+        U3[Proxy → Supabase Storage]
+        U4[Extract Thumbnail]
+        U1 --> U2 --> U3 --> U4
+    end
+
+    U4 --> TRANSCRIBE
+
+    subgraph TRANSCRIBE["🎙️ PHASE 2: Transcription"]
+        T1[Convert to MP3<br/>90% size reduction]
+        T2[ElevenLabs Scribe v2<br/>Speaker diarization]
+        T3[Group into segments]
+        T1 --> T2 --> T3
+    end
+
+    T3 --> SEGMENT
+
+    subgraph SEGMENT["📑 PHASE 3: Segmentation"]
+        S1[Gemini 3 Pro<br/>Create narrative blocks]
+        S2[Label scenes<br/>30s-5min each]
+        S1 --> S2
+    end
+
+    S2 --> ENTITY
+
+    subgraph ENTITY["🔍 PHASE 4: Entity Resolution"]
+        E1[Gemini 3 Pro<br/>Identify entities]
+        E2{Match Cast List?}
+        E3[Link existing]
+        E4[Create new]
+        E1 --> E2
+        E2 -->|Yes| E3
+        E2 -->|No| E4
+    end
+
+    E3 --> ATOMIZE
+    E4 --> ATOMIZE
+
+    subgraph ATOMIZE["✨ PHASE 5: Atomization"]
+        A1[Gemini 3 Pro HIGH thinking<br/>Dual-role analysis]
+        A2[🎭 Psychologist:<br/>Thought signature<br/>Emotional valence<br/>Visual cues]
+        A3[🎬 Cinematographer:<br/>Shot type<br/>Camera movement<br/>Lighting]
+        A4[Create atoms<br/>Subject → Action → Object]
+        A1 --> A2
+        A1 --> A3
+        A2 --> A4
+        A3 --> A4
+    end
+
+    A4 --> SAFETY
+
+    subgraph SAFETY["🛡️ PHASE 6: Safety Audit"]
+        SA1[Gemini Flash<br/>Copyright detection]
+        SA2[Brand detection]
+        SA3[Generate safety score]
+        SA1 --> SA2 --> SA3
+    end
+
+    SA3 --> EMBED
+
+    subgraph EMBED["🧲 PHASE 7: Embeddings"]
+        EM1[Format atom text]
+        EM2[OpenAI embeddings<br/>1536 dimensions]
+        EM3[Store in database<br/>Vector index]
+        EM1 --> EM2 --> EM3
+    end
+
+    EM3 --> READY[✅ Video Status: READY]
+
+    READY --> SEARCH
+
+    subgraph SEARCH["🔍 Search & Discovery"]
+        Q1[User query:<br/>'funny Kara food moment']
+        Q2[Gemini expands query<br/>Synonyms + filters]
+        Q3[OpenAI query embedding]
+        Q4[Vector similarity search]
+        Q5[Apply filters:<br/>emotion, entity, safety]
+        Q6[Rank results]
+        Q1 --> Q2 --> Q3 --> Q4 --> Q5 --> Q6
+    end
+
+    Q6 --> RESULTS
+
+    subgraph RESULTS["📊 Results"]
+        R1[Top matching atoms]
+        R2[User reviews in<br/>Ghost Editor]
+        R3{Save clip?}
+        R1 --> R2 --> R3
+    end
+
+    R3 -->|Yes| SAVE
+    R3 -->|No| Q1
+
+    subgraph SAVE["💾 Saved Clips"]
+        C1[Add to collection<br/>±10s buffer]
+        C2[Organize in folders]
+        C3[Tag for later]
+        C1 --> C2 --> C3
+    end
+
+    C3 --> EXPORT
+
+    subgraph EXPORT["✂️ Ghost Editor & Export"]
+        X1[Adjust trim handles]
+        X2[Choose aspect ratio:<br/>16:9, 9:16, 1:1]
+        X3[Enable captions]
+        X4[Download master<br/>from S3]
+        X5[FFmpeg conform<br/>Extract + crop + captions]
+        X6[Encode final MP4]
+        X1 --> X2 --> X3 --> X4 --> X5 --> X6
+    end
+
+    X6 --> DONE([⬇️ Download for Social Media])
+
+    %% Database references
+    UPLOAD -.->|writes to| DB1[(videos table)]
+    TRANSCRIBE -.->|writes to| DB2[(transcripts table)]
+    SEGMENT -.->|writes to| DB3[(narrative_blocks table)]
+    ENTITY -.->|writes to| DB4[(entities table<br/>video_entities table)]
+    ATOMIZE -.->|writes to| DB5[(atoms table)]
+    EMBED -.->|updates| DB5
+    SAVE -.->|writes to| DB6[(saved_clips table)]
+
+    %% Example queries
+    Q1 -.->|Example 1| EX1["'funny moment where<br/>Kara eats weird food'<br/>━━━━━<br/>Finds: 8 atoms<br/>Best: octopus hesitation<br/>Similarity: 0.94"]
+
+    Q1 -.->|Example 2| EX2["'tense situation with<br/>uncomfortable silence'<br/>━━━━━<br/>Finds: 12 atoms<br/>Best: argument pause<br/>Similarity: 0.89"]
+
+    Q1 -.->|Example 3| EX3["'beautiful golden hour<br/>wide shots in Seoul'<br/>━━━━━<br/>Finds: 6 atoms<br/>Best: Han River sunset<br/>Similarity: 0.92"]
+
+    %% Styling
+    classDef phase fill:#4F46E5,stroke:#312E81,stroke-width:2px,color:#fff
+    classDef tool fill:#F59E0B,stroke:#D97706,stroke-width:2px
+    classDef api fill:#10B981,stroke:#059669,stroke-width:2px,color:#fff
+    classDef db fill:#2563EB,stroke:#1E40AF,stroke-width:2px,color:#fff
+    classDef decision fill:#EC4899,stroke:#BE185D,stroke-width:2px,color:#fff
+    classDef example fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#fff
+
+    class START,DONE phase
+    class U2,T1,X5 tool
+    class T2,S1,E1,A1,SA1,EM2,Q2,Q3 api
+    class DB1,DB2,DB3,DB4,DB5,DB6 db
+    class E2,R3 decision
+    class EX1,EX2,EX3 example
