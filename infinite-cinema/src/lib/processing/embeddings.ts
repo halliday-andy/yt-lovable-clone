@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { generateEmbeddings, atomToEmbeddingText, blockToEmbeddingText } from '@/lib/ai/openai';
 
 /**
@@ -6,8 +6,7 @@ import { generateEmbeddings, atomToEmbeddingText, blockToEmbeddingText } from '@
  * @param videoId Video UUID
  * @returns Count of atoms with embeddings generated
  */
-export async function generateAtomEmbeddings(videoId: string): Promise<number> {
-  const supabase = await createClient();
+export async function generateAtomEmbeddings(videoId: string, supabase: SupabaseClient): Promise<number> {
 
   if (!process.env.OPENAI_API_KEY) {
     console.warn('OPENAI_API_KEY not set, skipping embedding generation');
@@ -103,8 +102,7 @@ export async function generateAtomEmbeddings(videoId: string): Promise<number> {
  * @param videoId Video UUID
  * @returns Count of blocks with embeddings generated
  */
-export async function generateBlockEmbeddings(videoId: string): Promise<number> {
-  const supabase = await createClient();
+export async function generateBlockEmbeddings(videoId: string, supabase: SupabaseClient): Promise<number> {
 
   if (!process.env.OPENAI_API_KEY) {
     console.warn('OPENAI_API_KEY not set, skipping embedding generation');
@@ -171,19 +169,18 @@ export async function generateBlockEmbeddings(videoId: string): Promise<number> 
  * @param videoId Video UUID
  * @returns Total count of embeddings generated
  */
-export async function generateAllEmbeddings(videoId: string): Promise<{
+export async function generateAllEmbeddings(videoId: string, supabase: SupabaseClient): Promise<{
   atomsCount: number;
   blocksCount: number;
   total: number;
 }> {
-  const supabase = await createClient();
 
   try {
     // Generate atom embeddings
-    const atomsCount = await generateAtomEmbeddings(videoId);
+    const atomsCount = await generateAtomEmbeddings(videoId, supabase);
 
     // Generate block embeddings
-    const blocksCount = await generateBlockEmbeddings(videoId);
+    const blocksCount = await generateBlockEmbeddings(videoId, supabase);
 
     // Update video status to READY
     await supabase

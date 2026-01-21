@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { streamDownloadFromS3 } from '@/lib/storage/s3-stream';
 import { generateProxy, getVideoMetadata, createTempDir, cleanupTempDir } from './ffmpeg';
 import { promises as fs } from 'fs';
@@ -62,6 +62,7 @@ export function calculateSegments(
  * @param userId User ID
  * @param s3MasterKey S3 key for master file
  * @param segment Segment definition
+ * @param supabase Supabase client instance
  * @param masterFilePath Path to already-downloaded master file (optional, for efficiency)
  * @returns Processing result
  */
@@ -70,9 +71,9 @@ export async function processVideoSegment(
   userId: string,
   s3MasterKey: string,
   segment: VideoSegment,
+  supabase: SupabaseClient,
   masterFilePath?: string
 ): Promise<SegmentProcessingResult> {
-  const supabase = await createClient();
   let tempDir: string | null = null;
   let shouldCleanupMaster = false;
 

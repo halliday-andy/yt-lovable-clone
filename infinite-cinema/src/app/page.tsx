@@ -1,8 +1,41 @@
+'use client';
+
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 import { BRAND, FEATURES, GRADIENTS, COLORS } from '@/lib/constants/brand';
 
 export default function LandingPage() {
+  const [email, setEmail] = useState('');
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [message, setMessage] = useState('');
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('loading');
+
+    try {
+      const response = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setStatus('success');
+        setMessage('Thanks for joining! We\'ll be in touch soon.');
+        setEmail('');
+      } else {
+        setStatus('error');
+        setMessage(data.error || 'Something went wrong. Please try again.');
+      }
+    } catch (error) {
+      setStatus('error');
+      setMessage('Network error. Please try again.');
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
       {/* Navigation */}
@@ -10,7 +43,6 @@ export default function LandingPage() {
         <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              {/* Logo will go here */}
               <span className="text-2xl font-bold" style={{ color: COLORS.primary[700] }}>
                 {BRAND.name}
               </span>
@@ -31,14 +63,14 @@ export default function LandingPage() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold mb-6" style={{ color: COLORS.primary[900] }}>
-            Make Every Email Feel Like a{' '}
+            Your Video Library,{' '}
             <span style={{
               background: GRADIENTS.accent,
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text',
             }}>
-              Warm Hello
+              Instantly Searchable
             </span>
           </h1>
 
@@ -64,7 +96,7 @@ export default function LandingPage() {
               Coming Soon
             </div>
             <p className="text-gray-600">
-              Join sales reps generating emails that feel like warm conversations.
+              Transform your video archives into an intelligent, searchable database.
             </p>
           </div>
         </div>
@@ -74,10 +106,10 @@ export default function LandingPage() {
       <section className="container mx-auto px-6 py-24 bg-white">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-4xl font-bold text-center mb-4" style={{ color: COLORS.primary[900] }}>
-            Everything You Need to Say Hi Smarter
+            {FEATURES.headline}
           </h2>
           <p className="text-xl text-gray-600 text-center mb-16 max-w-3xl mx-auto">
-            From deep research to warm, personalized emails that feel like they were written just for them.
+            From bulk uploads to AI-powered search that understands context, emotion, and meaning.
           </p>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -105,21 +137,43 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
+      {/* CTA / Waitlist Section */}
       <section
         className="py-24"
         style={{ background: GRADIENTS.primary }}
       >
         <div className="container mx-auto px-6 text-center">
           <h2 className="text-4xl font-bold text-white mb-6">
-            Ready to Make Every Hello Count?
+            Join the Waitlist
           </h2>
           <p className="text-xl text-green-50 mb-8 max-w-2xl mx-auto">
-            Join sales reps generating emails that feel like warm conversations. From prospect list to personal email in minutes.
+            Be the first to know when Haiya.ai launches. Get early access to transform your video library into an intelligent search engine.
           </p>
-          <div className="text-green-100 text-lg font-medium">
-            Launching Soon • Stay Tuned
-          </div>
+          <form onSubmit={handleWaitlistSubmit} className="max-w-md mx-auto">
+            <div className="flex gap-3 mb-4">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="flex-1 px-6 py-4 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-white"
+                required
+                disabled={status === 'loading'}
+              />
+              <button
+                type="submit"
+                disabled={status === 'loading'}
+                className="px-8 py-4 bg-white text-green-700 font-semibold rounded-lg hover:bg-green-50 transition-colors disabled:opacity-50"
+              >
+                {status === 'loading' ? 'Joining...' : 'Join Waitlist'}
+              </button>
+            </div>
+            {message && (
+              <p className={`text-sm ${status === 'success' ? 'text-green-100' : 'text-red-200'}`}>
+                {message}
+              </p>
+            )}
+          </form>
         </div>
       </section>
 

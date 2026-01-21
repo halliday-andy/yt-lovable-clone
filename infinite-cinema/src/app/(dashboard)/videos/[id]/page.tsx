@@ -11,11 +11,11 @@ import { createClient } from '@/lib/supabase/client';
 import type { Video } from '@/lib/hooks/use-videos';
 
 interface VideoPageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
 export default function VideoPage({ params }: VideoPageProps) {
-  const resolvedParams = use(params);
+  const resolvedParams = params;
   const [video, setVideo] = useState<Video | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

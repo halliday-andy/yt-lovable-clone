@@ -13,7 +13,8 @@
 
 import { Worker, Job } from 'bullmq';
 import { QUEUE_NAME, VideoProcessingJobData } from '../lib/queue/video-processing-queue';
-import { createClient } from '../lib/supabase/server';
+import { createClient } from '../lib/supabase/worker';
+import { logger } from '../lib/logger';
 import { streamDownloadFromS3, getS3ObjectMetadata } from '../lib/storage/s3-stream';
 import {
   calculateSegments,
@@ -42,7 +43,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
   console.log(`🚀 Processing video: ${videoId}`);
   console.log(`========================================\n`);
 
-  const supabase = await createClient();
+  const supabase = createClient();
   let tempDir: string | null = null;
 
   try {
@@ -90,7 +91,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       });
 
     console.log(`\n🎙️  Transcribing full video with ElevenLabs Scribe...`);
-    const transcriptionResult = await transcribeAndStore(videoId, userId, masterPath);
+    const transcriptionResult = await transcribeAndStore(videoId, userId, masterPath, supabase);
     console.log(`✅ Transcription complete: ${transcriptionResult.wordCount} words`);
 
     // Store audio events (music, applause, laughter, silence)
@@ -128,7 +129,8 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       videoId,
       masterPath,  // ✅ Pass FULL video file
       transcriptionResult.fullText,
-      videoMetadata.duration
+      videoMetadata.duration,
+      supabase
     );
     console.log(`✅ Segmentation complete: ${segmentationResult.blocks.length} narrative blocks`);
 
@@ -143,7 +145,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       .eq('video_id', videoId);
 
     console.log(`\n🔬 Atomizing ${segmentationResult.blocks.length} narrative blocks...`);
-    await atomizeVideo(videoId, userId, masterPath, tempDir);
+    await atomizeVideo(videoId, userId, masterPath, tempDir, supabase);
     console.log(`✅ Atomization complete`);
 
     // Step 6: Safety audit
@@ -157,7 +159,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       .eq('video_id', videoId);
 
     console.log(`\n🛡️  Running safety audit...`);
-    await runSafetyAudit(videoId);
+    await runSafetyAudit(videoId, supabase);
     console.log(`✅ Safety audit complete`);
 
     // Step 7: Embeddings
@@ -171,7 +173,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       .eq('video_id', videoId);
 
     console.log(`\n🔮 Generating search embeddings...`);
-    await generateAllEmbeddings(videoId);
+    await generateAllEmbeddings(videoId, supabase);
     console.log(`✅ Embeddings generated`);
 
     // Step 8: Generate proxy segments for storage (AFTER atomization)
@@ -188,7 +190,7 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
     const segments = calculateSegments(videoMetadata.duration);
     for (let i = 0; i < segments.length; i++) {
       const segment = segments[i];
-      await processVideoSegment(videoId, userId, s3MasterKey, segment, masterPath);
+      await processVideoSegment(videoId, userId, s3MasterKey, segment, supabase, masterPath);
     }
     console.log(`✅ Proxy segments generated`);
 
@@ -221,6 +223,11 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
     console.log(`========================================\n`);
   } catch (error) {
     console.error(`\n❌ Processing failed:`, error);
+    logger.worker.error(
+      `Video processing failed for ${videoId}`,
+      error instanceof Error ? error : new Error(String(error)),
+      { videoId, userId, s3MasterKey }
+    );
 
     // Update status to ERROR
     await supabase
@@ -266,6 +273,11 @@ worker.on('completed', (job) => {
 
 worker.on('failed', (job, error) => {
   console.error(`❌ Job ${job?.id} failed:`, error.message);
+  logger.worker.error(
+    `Job ${job?.id} failed`,
+    error,
+    { jobId: job?.id, jobData: job?.data }
+  );
 });
 
 worker.on('error', (error) => {

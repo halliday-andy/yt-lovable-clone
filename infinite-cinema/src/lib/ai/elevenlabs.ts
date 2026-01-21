@@ -1,6 +1,7 @@
 import FormData from 'form-data';
 import fs from 'fs';
 import path from 'path';
+import axios from 'axios';
 
 const ELEVENLABS_API_URL = 'https://api.elevenlabs.io/v1/speech-to-text';
 const API_KEY = process.env.ELEVENLABS_API_KEY || '';
@@ -67,22 +68,28 @@ export async function transcribeVideo(
   }
 
   try {
-    const response = await fetch(ELEVENLABS_API_URL, {
-      method: 'POST',
+    console.log('[ElevenLabs] Transcribing:', path.basename(filePath), 'with', knownEntities.length, 'known entities');
+
+    const response = await axios.post(ELEVENLABS_API_URL, formData, {
       headers: {
         'xi-api-key': apiKey,
         ...formData.getHeaders(),
       },
-      body: formData as unknown as BodyInit,
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+      timeout: 600000, // 10 minutes for large video files
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`ElevenLabs API error (${response.status}): ${errorText}`);
+    console.log('[ElevenLabs] Response status:', response.status);
+    console.log('[ElevenLabs] Success! Words:', response.data.words?.length || 0, 'Speakers:', response.data.speakers?.length || 0);
+    return response.data;
+  } catch (error: any) {
+    console.error('[ElevenLabs] Exception:', error.message);
+    if (error.response) {
+      const errorText = JSON.stringify(error.response.data);
+      console.error('[ElevenLabs] Error response:', errorText);
+      throw new Error(`ElevenLabs API error (${error.response.status}): ${errorText}`);
     }
-
-    return await response.json();
-  } catch (error) {
     if (error instanceof Error) {
       throw new Error(`Failed to transcribe video: ${error.message}`);
     }
@@ -125,22 +132,28 @@ export async function transcribeVideoBuffer(
   }
 
   try {
-    const response = await fetch(ELEVENLABS_API_URL, {
-      method: 'POST',
+    console.log('[ElevenLabs] Transcribing buffer:', filename, 'with', knownEntities.length, 'known entities');
+
+    const response = await axios.post(ELEVENLABS_API_URL, formData, {
       headers: {
         'xi-api-key': apiKey,
         ...formData.getHeaders(),
       },
-      body: formData as unknown as BodyInit,
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+      timeout: 600000, // 10 minutes for large video files
     });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`ElevenLabs API error (${response.status}): ${errorText}`);
+    console.log('[ElevenLabs] Response status:', response.status);
+    console.log('[ElevenLabs] Success! Words:', response.data.words?.length || 0, 'Speakers:', response.data.speakers?.length || 0);
+    return response.data;
+  } catch (error: any) {
+    console.error('[ElevenLabs] Exception:', error.message);
+    if (error.response) {
+      const errorText = JSON.stringify(error.response.data);
+      console.error('[ElevenLabs] Error response:', errorText);
+      throw new Error(`ElevenLabs API error (${error.response.status}): ${errorText}`);
     }
-
-    return await response.json();
-  } catch (error) {
     if (error instanceof Error) {
       throw new Error(`Failed to transcribe video: ${error.message}`);
     }

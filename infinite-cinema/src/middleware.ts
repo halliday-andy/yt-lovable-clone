@@ -5,7 +5,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public routes that don't require admin password
-  const publicRoutes = ['/', '/gate', '/api/admin/verify'];
+  const publicRoutes = ['/', '/gate', '/api/admin/verify', '/api/waitlist'];
   const isPublicRoute = publicRoutes.some(route => pathname === route || pathname.startsWith('/auth/'));
 
   if (!isPublicRoute) {

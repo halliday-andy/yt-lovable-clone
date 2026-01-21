@@ -7,8 +7,8 @@
 export const BRAND = {
   name: 'Haiya',
   fullName: 'Haiya.ai',
-  tagline: 'Hello, at scale.',
-  description: 'AI-powered email personalization that turns prospect lists into personal conversations.',
+  tagline: 'Your video library, instantly searchable.',
+  description: 'AI-powered video intelligence that transforms hours of footage into searchable moments. Find any scene, emotion, or subject in seconds.',
 } as const;
 
 export const COLORS = {
@@ -71,43 +71,43 @@ export const SOCIAL = {
 } as const;
 
 export const FEATURES = {
-  headline: 'Turn Prospect Data Into Personal Conversations',
-  subheadline: 'One-to-one personalization at scale, powered by AI. Haiya.ai turns prospect lists into personal conversations in minutes—deeply researched, naturally written, ready to send.',
+  headline: 'Find Any Moment in Your Video Library',
+  subheadline: 'Search hundreds of hours of video using natural language. "Find a funny moment where someone eats weird food" — and get results in seconds.',
   stats: [
-    { value: '2x', label: 'Reply Rate' },
-    { value: '<2min', label: 'Per Lead' },
-    { value: '70%+', label: 'Approval Rate' },
+    { value: '10x', label: 'Faster Search' },
+    { value: '<500ms', label: 'Search Speed' },
+    { value: '85%+', label: 'Accuracy' },
   ],
   core: [
     {
-      title: 'Multi-Source Lead Imports',
-      description: 'Connect Clay, Zoominfo, Apollo, and Crunchbase. Import and manage leads from a unified interface.',
-      icon: 'database',
+      title: 'Bulk Video Upload',
+      description: 'Upload dozens of videos at once with YouTube metadata. Process entire archives in one session.',
+      icon: 'upload',
     },
     {
-      title: 'AI Research Engine',
-      description: 'Deep prospect research on job titles, industries, company context, and pain points—automatically.',
-      icon: 'sparkles',
+      title: 'AI-Powered Transcription',
+      description: 'Automatic speech recognition with speaker identification. Every word becomes searchable.',
+      icon: 'mic',
     },
     {
-      title: 'Personalized Email Generation',
-      description: 'Map pain points to your value props. Generate subject lines, body, and CTAs in seconds.',
-      icon: 'mail',
+      title: 'Emotion & Context Analysis',
+      description: 'AI understands mood, tone, and subtext. Search for "tense moment" or "celebration" and find the right clips.',
+      icon: 'brain',
     },
     {
-      title: 'Analytics & Tracking',
-      description: 'Track emails generated, sent, replies, and clicks. Individual and team-level insights.',
-      icon: 'chart',
+      title: 'Entity Recognition',
+      description: 'Define your cast of people, places, and concepts. AI tracks who appears where across all videos.',
+      icon: 'users',
     },
     {
-      title: 'Quick vs Deep Mode',
-      description: 'Choose your personalization depth. Quick for speed. Deep for maximum relevance.',
-      icon: 'zap',
+      title: 'Semantic Search',
+      description: 'Natural language queries understand intent. No more scrubbing through hours of footage.',
+      icon: 'search',
     },
     {
-      title: 'Knowledge Document System',
-      description: 'Your company brain. Auto-scrape websites, upload PDFs, and keep messaging up-to-date.',
-      icon: 'book',
+      title: 'Master Quality Exports',
+      description: 'AI processes efficient proxies, but exports use your original high-res files for professional results.',
+      icon: 'download',
     },
   ],
 } as const;

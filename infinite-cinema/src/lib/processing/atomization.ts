@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { analyzeVideoWithHighThinking } from '@/lib/ai/gemini';
 import { getNarrativeBlocks, type NarrativeBlock } from './segmentation';
 import { exec } from 'child_process';
@@ -38,8 +38,7 @@ export interface AtomizationResult {
  * @param userId User UUID
  * @returns Array of entities with UUIDs
  */
-async function getResolvedEntities(userId: string): Promise<Array<{ name: string; uuid: string; type: string }>> {
-  const supabase = await createClient();
+async function getResolvedEntities(userId: string, supabase: SupabaseClient): Promise<Array<{ name: string; uuid: string; type: string }>> {
 
   const { data, error } = await supabase.from('entities').select('id, name, type').eq('user_id', userId);
 
@@ -94,8 +93,7 @@ async function extractBlockVideo(
  * @param endTime Block end time
  * @returns Transcript text for the time range
  */
-async function getTranscriptExcerpt(videoId: string, startTime: number, endTime: number): Promise<string> {
-  const supabase = await createClient();
+async function getTranscriptExcerpt(videoId: string, startTime: number, endTime: number, supabase: SupabaseClient): Promise<string> {
 
   const { data, error } = await supabase.from('transcripts').select('segments').eq('video_id', videoId).single();
 
@@ -208,10 +206,11 @@ async function atomizeBlock(
   userId: string,
   blockVideoPath: string,
   block: NarrativeBlock,
-  resolvedEntities: Array<{ name: string; uuid: string; type: string }>
+  resolvedEntities: Array<{ name: string; uuid: string; type: string }>,
+  supabase: SupabaseClient
 ): Promise<AtomizationResult> {
   // Get transcript excerpt for this block
-  const blockText = await getTranscriptExcerpt(videoId, block.start_time, block.end_time);
+  const blockText = await getTranscriptExcerpt(videoId, block.start_time, block.end_time, supabase);
 
   if (!blockText) {
     console.warn(`No transcript found for block ${block.title}`);
@@ -249,9 +248,9 @@ export async function atomizeVideo(
   videoId: string,
   userId: string,
   masterPath: string,
-  tempDir: string
+  tempDir: string,
+  supabase: SupabaseClient
 ): Promise<number> {
-  const supabase = await createClient();
 
   // Update status
   await supabase
@@ -264,14 +263,14 @@ export async function atomizeVideo(
 
   try {
     // Get narrative blocks
-    const blocks = await getNarrativeBlocks(videoId);
+    const blocks = await getNarrativeBlocks(videoId, supabase);
 
     if (blocks.length === 0) {
       throw new Error('No narrative blocks found for atomization');
     }
 
     // Get resolved entities
-    const resolvedEntities = await getResolvedEntities(userId);
+    const resolvedEntities = await getResolvedEntities(userId, supabase);
 
     console.log(`[Atomization ${videoId}] Processing ${blocks.length} blocks`);
 
@@ -288,7 +287,7 @@ export async function atomizeVideo(
       await extractBlockVideo(masterPath, block, blockVideoPath);
 
       // Atomize block with video
-      const result = await atomizeBlock(videoId, userId, blockVideoPath, block, resolvedEntities);
+      const result = await atomizeBlock(videoId, userId, blockVideoPath, block, resolvedEntities, supabase);
 
       // Store atoms in database
       for (const atom of result.atoms) {

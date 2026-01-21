@@ -1,0 +1,628 @@
+[2026-01-20T19:49:19.106Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-20T19:49:19.250Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-20T19:49:19.625Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-20T19:49:19.627Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-20T19:57:00.031Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:126:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T19:57:00.201Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:126:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T19:57:06.654Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:126:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T19:57:06.777Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:126:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:39)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:03:58.931Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getCastListForUser (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:98:20)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:139:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:03:59.120Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getCastListForUser (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:98:20)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:139:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:04:10.433Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getCastListForUser (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:98:20)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:139:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:04:10.566Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getCastListForUser (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:98:20)
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:139:28)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:09:50.393Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:09:50.543Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:10:14.912Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-20T20:10:15.027Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:29:56.410Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-21T00:29:57.490Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-21T00:30:35.492Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:30:35.611Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:31:36.691Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-21T00:31:37.067Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-21T00:32:12.437Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:32:12.751Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+  Stack: Error: Failed to transcribe video: ElevenLabs API error (400): {"detail":"There was an error parsing the body"}
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:87:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:35:06.666Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getNarrativeBlocks (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:149:20)
+    at atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:266:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:148:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:35:06.889Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getNarrativeBlocks (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:149:20)
+    at atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:266:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:148:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:35:18.885Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getNarrativeBlocks (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:149:20)
+    at atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:266:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:148:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:35:19.241Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: createClient is not defined
+  Stack: ReferenceError: createClient is not defined
+    at getNarrativeBlocks (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:149:20)
+    at atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:266:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:148:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:38:30.914Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: Failed to transcribe video: read ECONNRESET
+  Stack: Error: Failed to transcribe video: read ECONNRESET
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:93:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:38:31.875Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: read ECONNRESET
+  Stack: Error: Failed to transcribe video: read ECONNRESET
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:93:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:38:45.200Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Failed to store transcript: duplicate key value violates unique constraint "transcripts_video_id_key"
+  Stack: Error: Failed to store transcript: duplicate key value violates unique constraint "transcripts_video_id_key"
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:162:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:38:45.335Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Failed to store transcript: duplicate key value violates unique constraint "transcripts_video_id_key"
+  Stack: Error: Failed to store transcript: duplicate key value violates unique constraint "transcripts_video_id_key"
+    at transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:162:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:46:14.452Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Failed to transcribe video: 709B0000:error:0A0003FC:SSL routines:ssl3_read_bytes:ssl/tls alert bad record mac:openssl\ssl\record\rec_layer_s3.c:916:SSL alert number 20
+
+  Stack: Error: Failed to transcribe video: 709B0000:error:0A0003FC:SSL routines:ssl3_read_bytes:ssl/tls alert bad record mac:openssl\ssl\record\rec_layer_s3.c:916:SSL alert number 20
+
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:94:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:46:14.680Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Failed to transcribe video: 709B0000:error:0A0003FC:SSL routines:ssl3_read_bytes:ssl/tls alert bad record mac:openssl\ssl\record\rec_layer_s3.c:916:SSL alert number 20
+
+  Stack: Error: Failed to transcribe video: 709B0000:error:0A0003FC:SSL routines:ssl3_read_bytes:ssl/tls alert bad record mac:openssl\ssl\record\rec_layer_s3.c:916:SSL alert number 20
+
+    at transcribeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\elevenlabs.ts:94:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async transcribeAndStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\transcription.ts:143:28)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:94:33)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:48:41.812Z] [ERROR] [WORKER] Video processing failed for cbb1107e-0d7f-4936-8d94-f4b9c536e6d0
+  Data: {
+  "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:75:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:193:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:48:41.975Z] [ERROR] [WORKER] Job cbb1107e-0d7f-4936-8d94-f4b9c536e6d0 failed
+  Data: {
+  "jobId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+  "jobData": {
+    "videoId": "cbb1107e-0d7f-4936-8d94-f4b9c536e6d0",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/cbb1107e-0d7f-4936-8d94-f4b9c536e6d0/master.mp4"
+  }
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:75:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:193:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:48:49.566Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:75:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:193:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:48:49.701Z] [ERROR] [WORKER] Job 3 failed
+  Data: {
+  "jobId": "3",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+  Stack: Error: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context
+    at getExpectedRequestStore (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\request-async-storage.external.ts:31:9)
+    at cookies (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\next\src\client\components\headers.ts:53:47)
+    at createClient (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\supabase\server.ts:5:29)
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:75:26)
+    at processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:193:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:57:41.147Z] [ERROR] [WORKER] Video processing failed for 3e504239-b13a-4181-810e-c367cded32bb
+  Data: {
+  "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+}
+  Error: Gemini video analysis error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/upload/v1beta/files: fetch failed
+  Stack: Error: Gemini video analysis error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/upload/v1beta/files: fetch failed
+    at analyzeVideoWithLowThinking (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:224:13)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:90:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-21T00:57:41.291Z] [ERROR] [WORKER] Job 3e504239-b13a-4181-810e-c367cded32bb failed
+  Data: {
+  "jobId": "3e504239-b13a-4181-810e-c367cded32bb",
+  "jobData": {
+    "videoId": "3e504239-b13a-4181-810e-c367cded32bb",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/3e504239-b13a-4181-810e-c367cded32bb/master.mp4"
+  }
+}
+  Error: Gemini video analysis error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/upload/v1beta/files: fetch failed
+  Stack: Error: Gemini video analysis error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/upload/v1beta/files: fetch failed
+    at analyzeVideoWithLowThinking (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:224:13)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:90:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)

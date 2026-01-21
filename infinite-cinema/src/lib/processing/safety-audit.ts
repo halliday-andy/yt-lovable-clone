@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const API_KEY = process.env.GOOGLE_AI_API_KEY || '';
@@ -137,8 +137,7 @@ async function auditAtom(
  * @param videoId Video UUID
  * @returns Count of atoms audited
  */
-export async function runSafetyAudit(videoId: string): Promise<number> {
-  const supabase = await createClient();
+export async function runSafetyAudit(videoId: string, supabase: SupabaseClient): Promise<number> {
 
   if (!API_KEY) {
     console.warn('GOOGLE_AI_API_KEY not set, skipping safety audit');

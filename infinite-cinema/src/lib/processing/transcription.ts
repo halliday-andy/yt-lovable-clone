@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { transcribeVideo, type ScribeResponse } from '@/lib/ai/elevenlabs';
 import { promises as fs } from 'fs';
 import path from 'path';
@@ -94,8 +94,7 @@ function groupWordsIntoSegments(words: ScribeResponse['words']): TranscriptSegme
  * @param userId User UUID
  * @returns Array of entity names
  */
-async function getCastListForUser(userId: string): Promise<string[]> {
-  const supabase = await createClient();
+async function getCastListForUser(userId: string, supabase: SupabaseClient): Promise<string[]> {
 
   const { data, error } = await supabase
     .from('entities')
@@ -121,9 +120,9 @@ async function getCastListForUser(userId: string): Promise<string[]> {
 export async function transcribeAndStore(
   videoId: string,
   userId: string,
-  videoFilePath: string
+  videoFilePath: string,
+  supabase: SupabaseClient
 ): Promise<TranscriptionResult> {
-  const supabase = await createClient();
 
   // Update status
   await supabase
@@ -136,7 +135,7 @@ export async function transcribeAndStore(
 
   try {
     // Get Cast List for better speaker recognition
-    const castList = await getCastListForUser(userId);
+    const castList = await getCastListForUser(userId, supabase);
 
     console.log(`[Transcription ${videoId}] Using Cast List:`, castList);
 
@@ -149,14 +148,16 @@ export async function transcribeAndStore(
     // Count words
     const wordCount = scribeResponse.words.length;
 
-    // Store transcript in database
-    const { error: insertError } = await supabase.from('transcripts').insert({
+    // Store transcript in database (upsert in case of retry)
+    const { error: insertError } = await supabase.from('transcripts').upsert({
       video_id: videoId,
       full_text: scribeResponse.text,
       segments: segments,
       language: 'en',
       service_used: 'elevenlabs_scribe_v2',
       word_count: wordCount,
+    }, {
+      onConflict: 'video_id'
     });
 
     if (insertError) {
@@ -211,12 +212,12 @@ export async function transcribeAndStore(
 export async function downloadAndTranscribe(
   videoId: string,
   userId: string,
-  storageUrl: string
+  storageUrl: string,
+  supabase: SupabaseClient
 ): Promise<TranscriptionResult> {
   let tempDir: string | null = null;
 
   try {
-    const supabase = await createClient();
 
     // Create temp directory
     tempDir = await createTempDir(`transcribe-${videoId}`);

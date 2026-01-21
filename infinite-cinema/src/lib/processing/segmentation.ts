@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { analyzeVideoWithLowThinking } from '@/lib/ai/gemini';
 
 export interface NarrativeBlock {
@@ -69,9 +69,9 @@ export async function segmentVideo(
   videoId: string,
   videoFilePath: string,
   transcriptText: string,
-  durationSeconds: number
+  durationSeconds: number,
+  supabase: SupabaseClient
 ): Promise<SegmentationResult> {
-  const supabase = await createClient();
 
   // Update status
   await supabase
@@ -143,10 +143,10 @@ export async function segmentVideo(
 /**
  * Get narrative blocks for a video
  * @param videoId Video UUID
+ * @param supabase Supabase client instance
  * @returns Array of narrative blocks
  */
-export async function getNarrativeBlocks(videoId: string): Promise<NarrativeBlock[]> {
-  const supabase = await createClient();
+export async function getNarrativeBlocks(videoId: string, supabase: SupabaseClient): Promise<NarrativeBlock[]> {
 
   const { data, error } = await supabase
     .from('narrative_blocks')
