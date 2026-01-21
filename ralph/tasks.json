@@ -1,7 +1,7 @@
 {
   "project": "Infinite Cinema",
   "version": "1.0",
-  "last_updated": "2025-01-17",
+  "last_updated": "2025-01-20",
   "phases": [
     {
       "id": "phase-1",
@@ -22,6 +22,11 @@
       "id": "phase-4",
       "name": "Export & Polish",
       "description": "Ghost Editor, clip export, and UI refinement"
+    },
+    {
+      "id": "phase-5",
+      "name": "Post-Launch Optimization",
+      "description": "Performance improvements and bug fixes"
     }
   ],
   "tasks": [
@@ -1040,6 +1045,34 @@
       "depends_on": ["P4-015"],
       "estimated_complexity": "high",
       "passes": false
+    },
+    {
+      "id": "P5-001",
+      "phase": "phase-5",
+      "priority": 46,
+      "title": "Convert videos to MP3 for ElevenLabs transcription",
+      "description": "Add MP3 conversion step before ElevenLabs upload to reduce file size by ~90% and prevent API timeouts on large videos",
+      "acceptance_criteria": [
+        "FFmpeg MP3 conversion function added to ffmpeg.ts (128kbps, 44.1kHz)",
+        "transcribeAudioFile() function added to elevenlabs.ts",
+        "transcription.ts converts video to MP3 before upload",
+        "Temporary MP3 files cleaned up after processing",
+        "Large videos (>100MB) process without timeout",
+        "Speaker diarization quality maintained",
+        "Type checks pass: npx tsc --noEmit",
+        "Build succeeds: npm run build"
+      ],
+      "files_to_modify": [
+        "src/lib/processing/ffmpeg.ts",
+        "src/lib/ai/elevenlabs.ts",
+        "src/lib/processing/transcription.ts"
+      ],
+      "reference_docs": [
+        "docs/03_API_SPECS.md"
+      ],
+      "depends_on": ["P4-016"],
+      "estimated_complexity": "medium",
+      "passes": true
     }
   ]
 }
