@@ -242,7 +242,7 @@ export async function downloadAndTranscribe(
     await fs.writeFile(videoFilePath, videoBuffer);
 
     // Transcribe
-    const result = await transcribeAndStore(videoId, userId, videoFilePath);
+    const result = await transcribeAndStore(videoId, userId, videoFilePath, supabase);
 
     // Cleanup
     if (tempDir) {

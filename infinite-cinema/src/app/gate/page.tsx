@@ -68,8 +68,7 @@ export default function AdminGatePage() {
                 placeholder="Admin password"
                 className="w-full px-4 py-3 rounded-lg border-2 focus:outline-none focus:ring-2 transition-all"
                 style={{
-                  borderColor: error ? '#ef4444' : COLORS.primary[200],
-                  focusRingColor: COLORS.primary[500]
+                  borderColor: error ? '#ef4444' : COLORS.primary[200]
                 }}
                 disabled={loading}
                 required

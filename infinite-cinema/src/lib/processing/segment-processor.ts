@@ -206,9 +206,9 @@ async function generateSegmentProxy(
  */
 export async function initializeProcessingSegments(
   videoId: string,
-  segments: VideoSegment[]
+  segments: VideoSegment[],
+  supabase: SupabaseClient
 ): Promise<void> {
-  const supabase = await createClient();
 
   const segmentRecords = segments.map((segment) => ({
     video_id: videoId,
