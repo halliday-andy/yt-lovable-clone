@@ -213,6 +213,33 @@ export async function cleanupTempDir(dirPath: string): Promise<void> {
 }
 
 /**
+ * Convert video to MP3 audio for transcription
+ * Command: ffmpeg -i input.mp4 -vn -acodec libmp3lame -b:a 128k -ar 44100 output.mp3
+ * Reduces file size by ~90% while maintaining audio quality for transcription
+ *
+ * @param inputPath Path to video file
+ * @param outputPath Path to save MP3 file
+ * @param options Progress and error callbacks
+ */
+export async function convertToMP3(
+  inputPath: string,
+  outputPath: string,
+  options: FFmpegOptions = {}
+): Promise<void> {
+  const args = [
+    '-i', inputPath,
+    '-vn', // No video
+    '-acodec', 'libmp3lame',
+    '-b:a', '128k', // 128 kbps audio bitrate
+    '-ar', '44100', // 44.1 kHz sample rate
+    '-y', // Overwrite output file
+    outputPath,
+  ];
+
+  await executeFFmpeg(args, options);
+}
+
+/**
  * Check if FFmpeg is available
  */
 export async function checkFFmpegAvailable(): Promise<boolean> {

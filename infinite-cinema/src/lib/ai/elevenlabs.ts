@@ -98,6 +98,72 @@ export async function transcribeVideo(
 }
 
 /**
+ * Transcribe audio file (MP3) using ElevenLabs Scribe v2
+ * Optimized for reduced file size while maintaining transcription quality
+ * @param filePath Path to audio file (MP3)
+ * @param knownEntities List of names from Cast List for better recognition
+ * @param apiKey ElevenLabs API key (defaults to env variable)
+ * @returns Transcription with speaker diarization
+ */
+export async function transcribeAudioFile(
+  filePath: string,
+  knownEntities: string[] = [],
+  apiKey: string = API_KEY
+): Promise<ScribeResponse> {
+  if (!apiKey) {
+    throw new Error('ELEVENLABS_API_KEY is not set');
+  }
+
+  const formData = new FormData();
+
+  // Add file
+  formData.append('file', fs.createReadStream(filePath), {
+    filename: path.basename(filePath),
+    contentType: 'audio/mpeg',
+  });
+
+  // Add parameters
+  formData.append('model_id', 'scribe_v2');
+  formData.append('tag_audio_events', 'true');
+  formData.append('diarize', 'true');
+  formData.append('language_code', 'en');
+
+  // CRITICAL: Inject Cast List for better speaker recognition
+  if (knownEntities.length > 0) {
+    formData.append('keyterms', knownEntities.join(','));
+  }
+
+  try {
+    console.log('[ElevenLabs] Transcribing audio file:', path.basename(filePath), 'with', knownEntities.length, 'known entities');
+
+    const response = await axios.post(ELEVENLABS_API_URL, formData, {
+      headers: {
+        'xi-api-key': apiKey,
+        ...formData.getHeaders(),
+      },
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+      timeout: 600000, // 10 minutes timeout
+    });
+
+    console.log('[ElevenLabs] Response status:', response.status);
+    console.log('[ElevenLabs] Success! Words:', response.data.words?.length || 0, 'Speakers:', response.data.speakers?.length || 0);
+    return response.data;
+  } catch (error: any) {
+    console.error('[ElevenLabs] Exception:', error.message);
+    if (error.response) {
+      const errorText = JSON.stringify(error.response.data);
+      console.error('[ElevenLabs] Error response:', errorText);
+      throw new Error(`ElevenLabs API error (${error.response.status}): ${errorText}`);
+    }
+    if (error instanceof Error) {
+      throw new Error(`Failed to transcribe audio: ${error.message}`);
+    }
+    throw error;
+  }
+}
+
+/**
  * Transcribe video from buffer (for in-memory processing)
  * @param buffer Video file buffer
  * @param filename Original filename

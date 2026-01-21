@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { transcribeVideo, type ScribeResponse } from '@/lib/ai/elevenlabs';
+import { transcribeVideo, transcribeAudioFile, type ScribeResponse } from '@/lib/ai/elevenlabs';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { createTempDir, cleanupTempDir } from './ffmpeg';
+import { createTempDir, cleanupTempDir, convertToMP3 } from './ffmpeg';
 
 export interface TranscriptSegment {
   text: string;
@@ -123,13 +123,15 @@ export async function transcribeAndStore(
   videoFilePath: string,
   supabase: SupabaseClient
 ): Promise<TranscriptionResult> {
+  let mp3FilePath: string | null = null;
+  let tempDir: string | null = null;
 
   // Update status
   await supabase
     .from('videos')
     .update({
       status: 'TRANSCRIBING',
-      status_message: 'Transcribing audio with ElevenLabs Scribe...',
+      status_message: 'Converting video to MP3 for transcription...',
     })
     .eq('id', videoId);
 
@@ -139,8 +141,30 @@ export async function transcribeAndStore(
 
     console.log(`[Transcription ${videoId}] Using Cast List:`, castList);
 
-    // Transcribe video
-    const scribeResponse = await transcribeVideo(videoFilePath, castList);
+    // Convert video to MP3 to reduce file size for ElevenLabs upload
+    tempDir = await createTempDir(`mp3-convert-${videoId}`);
+    mp3FilePath = path.join(tempDir, 'audio.mp3');
+
+    const videoStats = await fs.stat(videoFilePath);
+    console.log(`[Transcription ${videoId}] Original video size: ${(videoStats.size / 1024 / 1024).toFixed(2)} MB`);
+    console.log(`[Transcription ${videoId}] Converting to MP3...`);
+
+    await convertToMP3(videoFilePath, mp3FilePath);
+
+    const mp3Stats = await fs.stat(mp3FilePath);
+    const sizeSavings = ((1 - mp3Stats.size / videoStats.size) * 100).toFixed(1);
+    console.log(`[Transcription ${videoId}] MP3 size: ${(mp3Stats.size / 1024 / 1024).toFixed(2)} MB (${sizeSavings}% reduction)`);
+
+    // Update status
+    await supabase
+      .from('videos')
+      .update({
+        status_message: 'Uploading audio to ElevenLabs Scribe...',
+      })
+      .eq('id', videoId);
+
+    // Transcribe MP3 audio file instead of video
+    const scribeResponse = await transcribeAudioFile(mp3FilePath, castList);
 
     // Group words into segments
     const segments = groupWordsIntoSegments(scribeResponse.words);
@@ -181,6 +205,11 @@ export async function transcribeAndStore(
       })
       .eq('id', videoId);
 
+    // Cleanup temporary MP3 file
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+
     return {
       fullText: scribeResponse.text,
       segments,
@@ -189,6 +218,11 @@ export async function transcribeAndStore(
       wordCount,
     };
   } catch (error) {
+    // Cleanup temporary MP3 file
+    if (tempDir) {
+      await cleanupTempDir(tempDir);
+    }
+
     // Update status to error
     await supabase
       .from('videos')
@@ -218,7 +252,6 @@ export async function downloadAndTranscribe(
   let tempDir: string | null = null;
 
   try {
-
     // Create temp directory
     tempDir = await createTempDir(`transcribe-${videoId}`);
     const videoFilePath = path.join(tempDir, 'video.mp4');
@@ -241,7 +274,7 @@ export async function downloadAndTranscribe(
     const videoBuffer = Buffer.from(await videoData.arrayBuffer());
     await fs.writeFile(videoFilePath, videoBuffer);
 
-    // Transcribe
+    // Transcribe (transcribeAndStore handles MP3 conversion internally)
     const result = await transcribeAndStore(videoId, userId, videoFilePath, supabase);
 
     // Cleanup
