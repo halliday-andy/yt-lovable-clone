@@ -238,17 +238,16 @@ export async function runSafetyAudit(videoId: string, supabase: SupabaseClient):
 /**
  * Get safety statistics for a video
  * @param videoId Video UUID
+ * @param supabase Supabase client
  * @returns Safety statistics
  */
-export async function getSafetyStats(videoId: string): Promise<{
+export async function getSafetyStats(videoId: string, supabase: SupabaseClient): Promise<{
   total: number;
   safe: number;
   copyrightFlagged: number;
   brandFlagged: number;
   averageSafetyScore: number;
 }> {
-  const supabase = await createClient();
-
   const { data: atoms, error } = await supabase
     .from('atoms')
     .select('safety_score, copyright_flag, brand_flag')
@@ -266,11 +265,11 @@ export async function getSafetyStats(videoId: string): Promise<{
   }
 
   const total = atoms.length;
-  const copyrightFlagged = atoms.filter((a) => a.copyright_flag).length;
-  const brandFlagged = atoms.filter((a) => a.brand_flag).length;
-  const safe = atoms.filter((a) => !a.copyright_flag && !a.brand_flag).length;
+  const copyrightFlagged = atoms.filter((a: any) => a.copyright_flag).length;
+  const brandFlagged = atoms.filter((a: any) => a.brand_flag).length;
+  const safe = atoms.filter((a: any) => !a.copyright_flag && !a.brand_flag).length;
   const averageSafetyScore =
-    atoms.reduce((sum, a) => sum + (a.safety_score || 0), 0) / total || 0;
+    atoms.reduce((sum: number, a: any) => sum + (a.safety_score || 0), 0) / total || 0;
 
   return {
     total,

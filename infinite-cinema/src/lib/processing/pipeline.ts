@@ -76,7 +76,7 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     // STEP 2: Transcribe with ElevenLabs Scribe
     console.log(`🎙️  STEP 2/6: Transcribing audio with speaker diarization...`);
     try {
-      const transcriptionResult = await downloadAndTranscribe(videoId, userId, video.supabase_proxy_path);
+      const transcriptionResult = await downloadAndTranscribe(videoId, userId, video.supabase_proxy_path, supabase);
       result.steps.transcription = true;
       console.log(`✅ Transcription complete: ${transcriptionResult.wordCount} words, ${transcriptionResult.speakers.length} speakers\n`);
     } catch (error) {
@@ -100,7 +100,7 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     try {
       // TODO (Task 3): This pipeline.ts is deprecated - use video-processing-worker.ts instead
       // For now, pass empty string as video path (will only use transcript, no visual analysis)
-      const segmentationResult = await segmentVideo(videoId, '', transcript.full_text, durationSeconds);
+      const segmentationResult = await segmentVideo(videoId, '', transcript.full_text, durationSeconds, supabase);
       result.steps.segmentation = true;
       console.log(`✅ Segmentation complete: ${segmentationResult.blocks.length} blocks created\n`);
     } catch (error) {
@@ -113,7 +113,7 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     try {
       // TODO (Task 3): This pipeline.ts is deprecated - use video-processing-worker.ts instead
       // For now, pass empty strings as placeholders (atomization will fail gracefully)
-      const atomsCount = await atomizeVideo(videoId, userId, '', '/tmp');
+      const atomsCount = await atomizeVideo(videoId, userId, '', '/tmp', supabase);
       result.steps.atomization = true;
       result.atomsCreated = atomsCount;
       console.log(`✅ Atomization complete: ${atomsCount} atoms extracted\n`);
@@ -125,7 +125,7 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     // STEP 5: Run safety audit
     console.log(`🛡️  STEP 5/6: Running safety audit (copyright & brand detection)...`);
     try {
-      const auditedCount = await runSafetyAudit(videoId);
+      const auditedCount = await runSafetyAudit(videoId, supabase);
       result.steps.safety = true;
       console.log(`✅ Safety audit complete: ${auditedCount} atoms audited\n`);
     } catch (error) {
@@ -136,7 +136,7 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     // STEP 6: Generate embeddings
     console.log(`🔮 STEP 6/6: Generating search embeddings...`);
     try {
-      const embeddingsResult = await generateAllEmbeddings(videoId);
+      const embeddingsResult = await generateAllEmbeddings(videoId, supabase);
       result.steps.embeddings = true;
       console.log(`✅ Embeddings complete: ${embeddingsResult.atomsCount} atom embeddings, ${embeddingsResult.blocksCount} block embeddings\n`);
     } catch (error) {

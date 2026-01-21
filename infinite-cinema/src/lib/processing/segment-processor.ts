@@ -233,16 +233,15 @@ export async function initializeProcessingSegments(
 /**
  * Get processing progress for a video
  * @param videoId Video ID
+ * @param supabase Supabase client
  * @returns Progress information
  */
-export async function getSegmentProgress(videoId: string): Promise<{
+export async function getSegmentProgress(videoId: string, supabase: SupabaseClient): Promise<{
   totalSegments: number;
   completedSegments: number;
   failedSegments: number;
   progressPercentage: number;
 }> {
-  const supabase = await createClient();
-
   const { data: segments } = await supabase
     .from('processing_segments')
     .select('status')
@@ -258,8 +257,8 @@ export async function getSegmentProgress(videoId: string): Promise<{
   }
 
   const totalSegments = segments.length;
-  const completedSegments = segments.filter((s) => s.status === 'COMPLETED').length;
-  const failedSegments = segments.filter((s) => s.status === 'FAILED').length;
+  const completedSegments = segments.filter((s: any) => s.status === 'COMPLETED').length;
+  const failedSegments = segments.filter((s: any) => s.status === 'FAILED').length;
   const progressPercentage = Math.round((completedSegments / totalSegments) * 100);
 
   return {
