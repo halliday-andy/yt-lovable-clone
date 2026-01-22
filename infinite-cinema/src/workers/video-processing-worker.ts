@@ -127,7 +127,6 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
     console.log(`\n📋 Segmenting video into narrative blocks...`);
     const segmentationResult = await segmentVideo(
       videoId,
-      masterPath,  // ✅ Pass FULL video file
       transcriptionResult.fullText,
       videoMetadata.duration,
       supabase

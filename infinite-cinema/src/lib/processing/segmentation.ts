@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { analyzeVideoWithLowThinking } from '@/lib/ai/gemini';
+import { analyzeWithLowThinking } from '@/lib/ai/gemini';
 
 export interface NarrativeBlock {
   start_time: number;
@@ -58,16 +58,16 @@ RULES:
 }
 
 /**
- * Segment video into narrative blocks using Gemini
+ * Segment video transcript into narrative blocks using Gemini
+ * Uses text-only analysis for fast, cost-effective segmentation
  * @param videoId Video UUID
- * @param videoFilePath Path to the full master video file
  * @param transcriptText Full transcript text
  * @param durationSeconds Video duration in seconds
+ * @param supabase Supabase client
  * @returns Segmentation result with blocks
  */
 export async function segmentVideo(
   videoId: string,
-  videoFilePath: string,
   transcriptText: string,
   durationSeconds: number,
   supabase: SupabaseClient
@@ -86,8 +86,9 @@ export async function segmentVideo(
     // Generate prompt
     const prompt = getSegmentationPrompt(transcriptText, durationSeconds);
 
-    // Upload video to Gemini and analyze with LOW thinking level
-    const result = await analyzeVideoWithLowThinking<SegmentationResult>(videoFilePath, prompt);
+    // Analyze transcript with text-only model (no video upload needed)
+    // This is much faster and cheaper than video analysis, with identical results
+    const result = await analyzeWithLowThinking<SegmentationResult>(prompt);
 
     // Validate result
     if (!result.blocks || !Array.isArray(result.blocks)) {

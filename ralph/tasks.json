@@ -27,6 +27,11 @@
       "id": "phase-5",
       "name": "Post-Launch Optimization",
       "description": "Performance improvements and bug fixes"
+    },
+    {
+      "id": "phase-6",
+      "name": "Processing Pipeline Optimization",
+      "description": "Cost and speed optimizations for video processing pipeline"
     }
   ],
   "tasks": [
@@ -1071,6 +1076,40 @@
         "docs/03_API_SPECS.md"
       ],
       "depends_on": ["P4-016"],
+      "estimated_complexity": "medium",
+      "passes": true
+    },
+    {
+      "id": "P6-001",
+      "phase": "phase-6",
+      "priority": 47,
+      "title": "Optimize segmentation to text-only analysis",
+      "description": "Remove unnecessary video upload during segmentation phase. Segmentation only needs transcript to identify scene boundaries, themes, and mood - uploading full 480p proxy (~50MB) wastes time and API costs.",
+      "acceptance_criteria": [
+        "segmentation.ts updated to use analyzeWithLowThinking (text-only)",
+        "Removed videoFilePath parameter from segmentVideo() function",
+        "Updated all callers: video-processing-worker.ts and pipeline.ts",
+        "JSDoc comments updated to reflect text-only analysis",
+        "Type checks pass: npx tsc --noEmit",
+        "Build succeeds: npm run build",
+        "WORKFLOW_GUIDE.md updated with optimization details",
+        "Both Mermaid diagrams updated to show text-only analysis",
+        "Expected: 90% cost reduction for segmentation",
+        "Expected: 70% speed improvement for segmentation"
+      ],
+      "files_to_modify": [
+        "src/lib/processing/segmentation.ts",
+        "src/workers/video-processing-worker.ts",
+        "src/lib/processing/pipeline.ts",
+        "WORKFLOW_GUIDE.md",
+        "haiya-workflow-diagram.mmd",
+        "haiya-workflow-simple.mmd"
+      ],
+      "reference_docs": [
+        "docs/02_AI_PROMPTS.md",
+        "WORKFLOW_GUIDE.md"
+      ],
+      "depends_on": ["P5-001"],
       "estimated_complexity": "medium",
       "passes": true
     }
