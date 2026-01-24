@@ -41,6 +41,8 @@ export default function VideoPage({ params }: VideoPageProps) {
           throw new Error('Video not found');
         }
 
+        console.log('[VideoPage] Loaded video:', data);
+        console.log('[VideoPage] Video status:', data.status);
         setVideo(data as Video);
       } catch (err) {
         console.error('Error fetching video:', err);
@@ -157,7 +159,7 @@ export default function VideoPage({ params }: VideoPageProps) {
         {/* Left Column - Video Player & Details */}
         <div className="lg:col-span-2 space-y-6">
           <VideoPlayer
-            videoUrl={video.supabase_proxy_path}
+            videoUrl={video.status === 'READY' ? `/api/videos/${video.id}/proxy` : null}
             title={video.title}
           />
           <VideoDetail video={video} />

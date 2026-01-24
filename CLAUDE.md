@@ -85,15 +85,26 @@ upload_batches    - Bulk upload tracking
 
 ```
 1. UPLOAD → User uploads MP4 + YouTube metadata
-2. STORAGE → Master to S3, generate 480p proxy
-3. TRANSCRIBE → ElevenLabs Scribe v2 with Cast List injection
-4. SEGMENT → Gemini breaks into Narrative Blocks
-5. ATOMIZE → Gemini extracts Atoms with Thought Signatures
-6. SAFETY → Gemini Flash audits for copyright/brand issues
-7. EMBED → OpenAI generates search embeddings
-8. INDEX → Store everything in PostgreSQL
-9. SEARCHABLE → Video ready for semantic queries
+2. STORAGE → Master to S3 Glacier Instant Retrieval
+3. MP3 CONVERSION → Convert to MP3 for transcription (90% size reduction)
+4. TRANSCRIBE → ElevenLabs Scribe v2 with Cast List injection
+5. SEGMENT → Gemini text-only analysis (no video upload)
+6. ATOMIZE → Gemini extracts Atoms with Thought Signatures
+7. SAFETY → Gemini Flash audits for copyright/brand issues
+8. EMBED → OpenAI generates search embeddings
+9. INDEX → Store everything in PostgreSQL
+10. SEARCHABLE → Video ready for semantic queries
 ```
+
+## Video Playback Architecture
+
+**Master Storage**: S3 Glacier Instant Retrieval (cold storage, rarely accessed)
+**Proxy Generation**: NOT IMPLEMENTED - `supabase_proxy_path` is null
+**Video Streaming**: `/api/videos/[id]/proxy` endpoint streams masters directly from S3
+
+This approach avoids generating 480p proxies since they're only needed for AI processing (which uses MP3 for transcription). Videos stream on-demand from S3 when users preview clips.
+
+**Known Issue**: Timestamp alignment off by 30-90 seconds in some clips. Transcript timestamps don't match actual video playback position. Requires investigation of ElevenLabs timing vs FFmpeg metadata.
 
 ## Environment Variables Required
 
@@ -135,7 +146,20 @@ infinite-cinema/
 ├── app/                    # Next.js App Router pages
 │   ├── (auth)/            # Auth routes (login, signup)
 │   ├── (dashboard)/       # Protected routes
+│   │   ├── dashboard/    # Dashboard home
+│   │   ├── upload/       # Video upload
+│   │   ├── library/      # Video library browser (renamed from /videos)
+│   │   ├── search/       # Semantic search
+│   │   ├── saved/        # Saved clips (renamed from /clips)
+│   │   ├── entities/     # Cast List management
+│   │   ├── videos/[id]/  # Video detail page
+│   │   ├── admin/        # Admin panel
+│   │   └── settings/     # User settings
 │   └── api/               # API routes
+│       ├── videos/[id]/proxy/  # S3 video streaming endpoint
+│       ├── search-simple/      # Keyword-based search
+│       ├── clips/              # Saved clips API
+│       └── ...
 ├── components/            # React components
 │   ├── ui/               # shadcn/ui base components
 │   └── [feature]/        # Feature-specific components
@@ -216,6 +240,9 @@ This prevents the "90% correct but unusable" problem where clips are perfectly i
 8. **Safety Agent**: Use Gemini Flash (not Pro) for cost-effective safety audits
 9. **Emotional Valence**: Classify atoms as `positive`, `negative`, `neutral`, or `mixed`
 10. **Clip Buffer**: Always fetch ±10s around AI timestamps for Ghost Editor trim capability
+11. **Video Proxy**: Use `/api/videos/[id]/proxy` endpoint - streams masters from S3, no proxy files generated
+12. **MP3 Conversion**: Always convert to MP3 before ElevenLabs (90% size reduction, prevents timeouts)
+13. **Text-Only Segmentation**: Gemini segmentation uses transcript only, no video upload (90% cost reduction)
 
 ---
 

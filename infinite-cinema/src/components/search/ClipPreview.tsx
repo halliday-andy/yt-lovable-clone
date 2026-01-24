@@ -26,12 +26,14 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
   const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
 
+  const videoUrl = atom.video_id ? `/api/videos/${atom.video_id}/proxy` : null;
+
   useEffect(() => {
-    if (videoRef.current && atom.video?.proxy_url) {
+    if (videoRef.current && videoUrl) {
       // Start playback at the atom's start time
       videoRef.current.currentTime = atom.start_time_seconds;
     }
-  }, [atom]);
+  }, [atom, videoUrl]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -74,11 +76,11 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   return (
     <div className="space-y-4">
       {/* Video Player */}
-      {atom.video?.proxy_url ? (
+      {videoUrl ? (
         <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
           <video
             ref={videoRef}
-            src={`${atom.video.proxy_url}#t=${startTime}`}
+            src={`${videoUrl}#t=${startTime}`}
             controls
             className="w-full h-full"
             preload="metadata"

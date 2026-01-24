@@ -9,13 +9,15 @@ interface VideoPlayerProps {
 }
 
 export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
+  console.log('[VideoPlayer] videoUrl:', videoUrl);
+
   if (!videoUrl) {
     return (
       <Card className="aspect-video flex items-center justify-center bg-muted">
         <div className="text-center">
           <FileVideo className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
           <p className="text-sm text-muted-foreground">
-            Video processing in progress
+            Video preview not available
           </p>
         </div>
       </Card>
@@ -25,6 +27,7 @@ export function VideoPlayer({ videoUrl, title }: VideoPlayerProps) {
   return (
     <Card className="overflow-hidden">
       <video
+        key={videoUrl}
         className="w-full aspect-video bg-black"
         controls
         preload="metadata"

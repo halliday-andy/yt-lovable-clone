@@ -76,31 +76,40 @@
 ## ✅ PHASE 6 COMPLETE! (1/1 task - 100%)
 
 ---
+## Phase 7: Bug Fixes & Route Completion (NEW)
+[X] P7-001 - Fix missing /saved and /library routes (low)
+[X] P7-002 - Implement video proxy streaming from S3 (medium)
+[X] P7-003 - Fix search result video preview URLs (low)
+[!] P7-004 - Fix timestamp alignment in video clips (high) - BLOCKED: requires investigation
+
 ## Statistics
-Total Tasks: 47
-Completed: 47
+Total Tasks: 51
+Completed: 50
 In Progress: 0
-Blocked: 0
-Remaining: 0
+Blocked: 1
+Remaining: 1
 Phase 1: ✅ COMPLETE (14/14 - 100%)
 Phase 2: ✅ COMPLETE (10/10 - 100%)
 Phase 3: ✅ COMPLETE (5/5 - 100%)
 Phase 4: ✅ COMPLETE (16/16 - 100%)
 Phase 5: ✅ COMPLETE (1/1 - 100%)
 Phase 6: ✅ COMPLETE (1/1 - 100%)
+Phase 7: ⚠️ IN PROGRESS (3/4 - 75%)
 
 ## Last Updated
-Date: 2025-01-22
-Last Task Completed: P6-001
-Next Task: None - All phases complete!
+Date: 2025-01-23
+Last Task Completed: P7-003
+Next Task: P7-004 - Fix timestamp alignment
 
 ## Current Status
-- System fully functional with all 9 pipeline stages working
-- ✅ FIXED: MP3 conversion implemented - large videos now process without timeout
-- ✅ OPTIMIZED: Segmentation now uses text-only analysis (90% cost reduction, 70% speed improvement)
-- MP3 conversion reduces file size by ~90% before ElevenLabs upload
-- Segmentation no longer uploads video unnecessarily (~35s faster per video)
-- All 47 tasks across Phases 1-6 complete!
+- ✅ FIXED: Created /saved and /library routes (were 404ing)
+- ✅ FIXED: Video proxy endpoint streams masters directly from S3 Glacier
+- ✅ FIXED: Search preview now uses /api/videos/[id]/proxy endpoint
+- ❌ ISSUE: Timestamp alignment off by 30-90 seconds in some clips
+  - Example: Transcript at "2:20" actually appears at "3:50" in video
+  - Affects clip preview accuracy in search results
+  - Root cause unknown - needs investigation of transcription vs video timing
+- All 9 pipeline stages functional and tested end-to-end
 
 ## Notes
 - Always commit after each completed task

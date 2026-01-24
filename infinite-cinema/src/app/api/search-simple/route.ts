@@ -50,8 +50,10 @@ export async function POST(request: NextRequest) {
     console.log('[Simple Search] Query:', query);
     console.log('[Simple Search] Keywords:', keywords);
 
-    // Search by keyword overlap
-    const { data: atoms, error } = await supabase
+    // Search by keyword overlap (case-insensitive)
+    // Note: We can't use .overlaps() because it's case-sensitive
+    // Instead, we'll fetch all atoms for this user and filter in JS
+    const { data: allAtoms, error } = await supabase
       .from('atoms')
       .select(`
         id,
@@ -91,14 +93,22 @@ export async function POST(request: NextRequest) {
           user_id
         )
       `)
-      .overlaps('search_keywords', keywords)
-      .eq('videos.user_id', user.id)
-      .limit(limit);
+      .eq('videos.user_id', user.id);
 
     if (error) {
       console.error('[Simple Search] Error:', error);
       throw new Error(`Search failed: ${error.message}`);
     }
+
+    // Filter by keywords case-insensitively
+    // Check if any search keyword contains any query keyword (substring match)
+    const atoms = (allAtoms || []).filter((atom: any) => {
+      return keywords.some(queryKeyword =>
+        atom.search_keywords.some((atomKeyword: string) =>
+          atomKeyword.toLowerCase().includes(queryKeyword)
+        )
+      );
+    }).slice(0, limit);
 
     console.log('[Simple Search] Found:', atoms?.length || 0, 'atoms');
 
