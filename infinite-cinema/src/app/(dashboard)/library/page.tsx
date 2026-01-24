@@ -15,12 +15,16 @@ export default function LibraryPage() {
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
-  const { videos, loading, error } = useVideos({
+  const { videos, loading, error, refetch } = useVideos({
     statusFilter,
     sortField,
     sortOrder,
     limit: 50,
   });
+
+  const handleVideoDeleted = () => {
+    refetch();
+  };
 
   return (
     <div className="container py-8">
@@ -83,7 +87,9 @@ export default function LibraryPage() {
         )}
 
         {/* Video Grid */}
-        {!loading && !error && <VideoGrid videos={videos} viewMode={viewMode} />}
+        {!loading && !error && (
+          <VideoGrid videos={videos} viewMode={viewMode} onVideoDeleted={handleVideoDeleted} />
+        )}
 
         {/* Video Count */}
         {!loading && !error && videos.length > 0 && (

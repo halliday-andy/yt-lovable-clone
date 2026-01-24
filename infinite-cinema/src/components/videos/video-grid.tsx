@@ -6,9 +6,10 @@ import type { Video } from '@/lib/hooks/use-videos';
 interface VideoGridProps {
   videos: Video[];
   viewMode: 'grid' | 'list';
+  onVideoDeleted?: () => void;
 }
 
-export function VideoGrid({ videos, viewMode }: VideoGridProps) {
+export function VideoGrid({ videos, viewMode, onVideoDeleted }: VideoGridProps) {
   if (videos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center">
@@ -44,7 +45,7 @@ export function VideoGrid({ videos, viewMode }: VideoGridProps) {
       }
     >
       {videos.map((video) => (
-        <VideoCard key={video.id} video={video} viewMode={viewMode} />
+        <VideoCard key={video.id} video={video} viewMode={viewMode} onDelete={onVideoDeleted} />
       ))}
     </div>
   );
