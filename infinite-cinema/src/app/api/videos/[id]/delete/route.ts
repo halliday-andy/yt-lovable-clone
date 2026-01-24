@@ -3,21 +3,30 @@
  *
  * DELETE /api/videos/[id]/delete
  * Completely removes a video and all associated data from the system:
+ * - S3 master video file
  * - Atoms (cascades to embeddings via DB constraints)
  * - Transcript
  * - Narrative blocks
  * - Video-entity relationships
  * - Saved clips referencing this video's atoms
  * - Video record itself
- *
- * Note: S3 files are NOT deleted (requires manual cleanup or separate job)
  */
 
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { DeleteObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+// Initialize S3 client
+const s3Client = new S3Client({
+  region: process.env.AWS_REGION || 'us-east-1',
+  credentials: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+  },
+});
 
 export async function DELETE(
   request: NextRequest,
@@ -135,7 +144,25 @@ export async function DELETE(
       console.log(`[Delete Video] Deleted ${entitiesCount || 0} video-entity relationships`);
     }
 
-    // 6. Finally, delete the video record itself
+    // 6. Delete S3 master file
+    let s3Deleted = false;
+    if (video.s3_master_key) {
+      try {
+        const deleteCommand = new DeleteObjectCommand({
+          Bucket: process.env.AWS_S3_BUCKET || '',
+          Key: video.s3_master_key,
+        });
+
+        await s3Client.send(deleteCommand);
+        console.log(`[Delete Video] Deleted S3 file: ${video.s3_master_key}`);
+        s3Deleted = true;
+      } catch (s3Error) {
+        console.error('[Delete Video] Error deleting S3 file:', s3Error);
+        // Don't throw - continue with database deletion even if S3 fails
+      }
+    }
+
+    // 7. Finally, delete the video record itself
     const { error: videoError } = await supabase
       .from('videos')
       .delete()
@@ -147,19 +174,18 @@ export async function DELETE(
     }
 
     console.log(`[Delete Video] Successfully deleted video: ${video.title}`);
-    console.log(`[Delete Video] Note: S3 file not deleted: ${video.s3_master_key}`);
 
     return NextResponse.json({
       success: true,
       message: `Video "${video.title}" and all associated data deleted successfully`,
       deleted: {
         video: video.title,
+        s3_file: s3Deleted,
         atoms: atomsCount || 0,
         narrative_blocks: blocksCount || 0,
         video_entities: entitiesCount || 0,
         transcript: true,
       },
-      note: 'S3 files were not deleted and may need manual cleanup',
     });
   } catch (error) {
     console.error('[Delete Video] API error:', error);
