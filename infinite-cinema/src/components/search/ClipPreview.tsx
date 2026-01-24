@@ -26,14 +26,27 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
   const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
 
-  const videoUrl = atom.video_id ? `/api/videos/${atom.video_id}/proxy` : null;
+  // Prefer YouTube embed with timestamp over S3 streaming
+  const youtubeUrl = atom.video?.youtube_url;
+  const useYouTube = !!youtubeUrl;
+
+  // Convert YouTube watch URL to embed URL with start time
+  const getYouTubeEmbedUrl = (url: string, startSeconds: number) => {
+    const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?]+)/);
+    if (!videoIdMatch) return null;
+    const videoId = videoIdMatch[1];
+    return `https://www.youtube.com/embed/${videoId}?start=${Math.floor(startSeconds)}&autoplay=1`;
+  };
+
+  const embedUrl = useYouTube && youtubeUrl ? getYouTubeEmbedUrl(youtubeUrl, atom.start_time_seconds) : null;
+  const fallbackVideoUrl = !useYouTube && atom.video_id ? `/api/videos/${atom.video_id}/proxy` : null;
 
   useEffect(() => {
-    if (videoRef.current && videoUrl) {
-      // Start playback at the atom's start time
+    if (videoRef.current && fallbackVideoUrl) {
+      // Start playback at the atom's start time (only for fallback S3 streaming)
       videoRef.current.currentTime = atom.start_time_seconds;
     }
-  }, [atom, videoUrl]);
+  }, [atom, fallbackVideoUrl]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -76,11 +89,21 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   return (
     <div className="space-y-4">
       {/* Video Player */}
-      {videoUrl ? (
+      {embedUrl ? (
+        <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
+          <iframe
+            src={embedUrl}
+            className="w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            title="Video preview"
+          />
+        </div>
+      ) : fallbackVideoUrl ? (
         <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
           <video
             ref={videoRef}
-            src={`${videoUrl}#t=${startTime}`}
+            src={`${fallbackVideoUrl}#t=${startTime}`}
             controls
             className="w-full h-full"
             preload="metadata"

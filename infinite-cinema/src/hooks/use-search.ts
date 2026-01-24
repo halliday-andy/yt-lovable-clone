@@ -29,6 +29,7 @@ export interface AtomResult {
   similarity: number;
   video?: {
     title: string;
+    youtube_url: string | null;
     proxy_url: string | null;
   };
 }

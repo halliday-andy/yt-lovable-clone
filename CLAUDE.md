@@ -1,5 +1,15 @@
 # Infinite Cinema - Project Intelligence
 
+## 🚨 CRITICAL: USER PREFERENCE
+**Brian prefers direct action over instructions. DO NOT ask the user to run commands in terminal/PowerShell/CMD. Use the Bash tool directly to execute commands yourself. This applies to:**
+- Running diagnostic scripts
+- Checking database queries
+- Testing code
+- Running builds/lints/type checks
+- Any other terminal operations
+
+**Exception**: Only ask the user if a command requires user input or confirmation for destructive operations.
+
 ## Project Overview
 Infinite Cinema is a video content management and AI-powered search system that transforms large video libraries into searchable, intelligent databases capable of automated content creation.
 

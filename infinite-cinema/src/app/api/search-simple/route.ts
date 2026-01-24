@@ -88,6 +88,7 @@ export async function POST(request: NextRequest) {
         videos!inner (
           id,
           title,
+          youtube_url,
           channel_id,
           publish_date,
           user_id
