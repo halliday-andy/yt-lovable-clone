@@ -40,14 +40,14 @@ function groupWordsIntoSegments(words: ScribeResponse['words']): TranscriptSegme
     // 3. Long pause (> 2 seconds)
     const shouldStartNewSegment =
       !currentSegment ||
-      currentSegment.speaker !== word.speaker ||
+      currentSegment.speaker !== (word.speaker_id || word.speaker) ||
       (currentSegment.words.length > 0 &&
         word.start - currentSegment.words[currentSegment.words.length - 1].end > 2.0);
 
     if (shouldStartNewSegment) {
       // Save previous segment
       if (currentSegment && currentSegment.words.length > 0) {
-        const text = currentSegment.words.map((w) => w.word).join(' ');
+        const text = currentSegment.words.map((w) => w.text).join(' ');
         const avgConfidence =
           currentSegment.words.reduce((sum, w) => sum + w.confidence, 0) / currentSegment.words.length;
 
@@ -63,7 +63,7 @@ function groupWordsIntoSegments(words: ScribeResponse['words']): TranscriptSegme
       // Start new segment
       currentSegment = {
         words: [word],
-        speaker: word.speaker,
+        speaker: word.speaker_id || word.speaker,
         start: word.start,
       };
     } else if (currentSegment) {

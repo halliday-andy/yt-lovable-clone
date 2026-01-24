@@ -16,6 +16,10 @@ import { promisify } from 'util';
 
 const execAsync = promisify(exec);
 
+// FFmpeg paths for Windows/Linux
+const isWindows = process.platform === 'win32';
+const FFMPEG_PATH = isWindows ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
+
 export interface ConformMetadata {
   title?: string;
   author?: string;
@@ -252,7 +256,7 @@ export async function conformMultipleClips(clips: ConformRequest[]): Promise<Con
     // Step 3: Concatenate all clips
     const outputPath = path.join(tempDir, 'final.mp4');
     const concatCommand = [
-      'ffmpeg',
+      FFMPEG_PATH,
       '-f', 'concat',
       '-safe', '0',
       '-i', `"${concatListPath}"`,

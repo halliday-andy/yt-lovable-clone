@@ -1,0 +1,22 @@
+
+> haiya-ai@1.0.0 dev
+> next dev
+
+  ▲ Next.js 14.2.35
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 5.4s
+ ○ Compiling /src/middleware ...
+ ✓ Compiled /src/middleware in 1176ms (123 modules)
+ ○ Compiling / ...
+The user aborted a request.
+
+Retrying 1/3...
+ ✓ Compiled / in 6s (547 modules)
+ GET / 200 in 6554ms
+ ✓ Compiled in 588ms (277 modules)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (131kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ○ Compiling /videos ...
+ ✓ Compiled /videos in 5.2s (919 modules)

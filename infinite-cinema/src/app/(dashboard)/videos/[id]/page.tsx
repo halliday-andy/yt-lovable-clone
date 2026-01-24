@@ -53,6 +53,49 @@ export default function VideoPage({ params }: VideoPageProps) {
     fetchVideo();
   }, [resolvedParams.id]);
 
+  // Poll for status updates while video is processing
+  useEffect(() => {
+    if (!video) return;
+
+    // Only poll if video is not in a terminal state
+    const isProcessing =
+      video.status !== 'READY' &&
+      video.status !== 'ERROR';
+
+    if (!isProcessing) return;
+
+    console.log('[Video Status] Polling enabled for status:', video.status);
+
+    const pollInterval = setInterval(async () => {
+      try {
+        const supabase = createClient();
+        const { data, error: fetchError } = await supabase
+          .from('videos')
+          .select('*')
+          .eq('id', resolvedParams.id)
+          .single();
+
+        if (!fetchError && data) {
+          console.log('[Video Status] Updated:', data.status);
+          setVideo(data as Video);
+
+          // Stop polling if we reached a terminal state
+          if (data.status === 'READY' || data.status === 'ERROR') {
+            console.log('[Video Status] Polling stopped - terminal state reached');
+            clearInterval(pollInterval);
+          }
+        }
+      } catch (err) {
+        console.error('[Video Status] Poll error:', err);
+      }
+    }, 3000); // Poll every 3 seconds
+
+    return () => {
+      console.log('[Video Status] Polling cleanup');
+      clearInterval(pollInterval);
+    };
+  }, [video?.status, resolvedParams.id]);
+
   if (loading) {
     return (
       <div className="container py-8">

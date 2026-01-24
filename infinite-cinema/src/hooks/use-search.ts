@@ -58,7 +58,8 @@ export function useSearch() {
     setError(null);
 
     try {
-      const response = await fetch('/api/search', {
+      // Using simple keyword search until vector search function is installed
+      const response = await fetch('/api/search-simple', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

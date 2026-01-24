@@ -626,3 +626,461 @@
     at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
     at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:254:5)
     at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:09:49.949Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:09:50.334Z] [ERROR] [WORKER] Job a31a5c07-9ef8-4214-8a07-7b508c6066a7 failed
+  Data: {
+  "jobId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:10:32.099Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:10:32.393Z] [ERROR] [WORKER] Job a31a5c07-9ef8-4214-8a07-7b508c6066a7 failed
+  Data: {
+  "jobId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:11:16.542Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:11:16.972Z] [ERROR] [WORKER] Job a31a5c07-9ef8-4214-8a07-7b508c6066a7 failed
+  Data: {
+  "jobId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:18:38.852Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:18:39.275Z] [ERROR] [WORKER] Job 5 failed
+  Data: {
+  "jobId": "5",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:21:11.716Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:21:11.833Z] [ERROR] [WORKER] Job 6 failed
+  Data: {
+  "jobId": "6",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:23:12.977Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:23:13.214Z] [ERROR] [WORKER] Job a31a5c07-test-1769127693729 failed
+  Data: {
+  "jobId": "a31a5c07-test-1769127693729",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: FFprobe error: spawn ffprobe ENOENT
+  Stack: Error: FFprobe error: spawn ffprobe ENOENT
+    at ChildProcess.<anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\ffmpeg.ts:133:14)
+    at ChildProcess.emit (node:events:508:28)
+    at ChildProcess._handle.onexit (node:internal/child_process:292:12)
+    at onErrorNT (node:internal/child_process:484:16)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+[2026-01-23T00:26:42.911Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:26:43.036Z] [ERROR] [WORKER] Job test-fresh-1769127939895 failed
+  Data: {
+  "jobId": "test-fresh-1769127939895",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:31:34.827Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:31:34.955Z] [ERROR] [WORKER] Job final-test-1769128234426 failed
+  Data: {
+  "jobId": "final-test-1769128234426",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:35:11.276Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:35:11.393Z] [ERROR] [WORKER] Job visible-test-1769128422809 failed
+  Data: {
+  "jobId": "visible-test-1769128422809",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:41:11.416Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:41:11.537Z] [ERROR] [WORKER] Job gemini-fixed-1769128796897 failed
+  Data: {
+  "jobId": "gemini-fixed-1769128796897",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: [400 Bad Request] Invalid JSON payload received. Unknown name "budget" at 'generation_config.thinking_config': Cannot find field. [{"@type":"type.googleapis.com/google.rpc.BadRequest","fieldViolations":[{"field":"generation_config.thinking_config","description":"Invalid JSON payload received. Unknown name \"budget\" at 'generation_config.thinking_config': Cannot find field."}]}]
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:68:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:50:31.202Z] [ERROR] [WORKER] Video processing failed for 4079f6ec-6d1b-4ab7-b1d8-67959ef52369
+  Data: {
+  "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:50:31.411Z] [ERROR] [WORKER] Job 4079f6ec-6d1b-4ab7-b1d8-67959ef52369 failed
+  Data: {
+  "jobId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "jobData": {
+    "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+  }
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129290326\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:51:46.389Z] [ERROR] [WORKER] Video processing failed for a31a5c07-9ef8-4214-8a07-7b508c6066a7
+  Data: {
+  "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: fetch failed
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: fetch failed
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:51:46.572Z] [ERROR] [WORKER] Job fixed-worker-1769129105096 failed
+  Data: {
+  "jobId": "fixed-worker-1769129105096",
+  "jobData": {
+    "videoId": "a31a5c07-9ef8-4214-8a07-7b508c6066a7",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/a31a5c07-9ef8-4214-8a07-7b508c6066a7/master.mp4"
+  }
+}
+  Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: fetch failed
+  Stack: Error: Gemini API error: [GoogleGenerativeAI Error]: Error fetching from https://generativelanguage.googleapis.com/v1beta/models/gemini-3-pro-preview:generateContent: fetch failed
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:52:09.824Z] [ERROR] [WORKER] Video processing failed for 4079f6ec-6d1b-4ab7-b1d8-67959ef52369
+  Data: {
+  "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:52:09.929Z] [ERROR] [WORKER] Job 4079f6ec-6d1b-4ab7-b1d8-67959ef52369 failed
+  Data: {
+  "jobId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "jobData": {
+    "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+  }
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129436830\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:54:04.874Z] [ERROR] [WORKER] Video processing failed for 4079f6ec-6d1b-4ab7-b1d8-67959ef52369
+  Data: {
+  "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-23T00:54:04.994Z] [ERROR] [WORKER] Job 4079f6ec-6d1b-4ab7-b1d8-67959ef52369 failed
+  Data: {
+  "jobId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+  "jobData": {
+    "videoId": "4079f6ec-6d1b-4ab7-b1d8-67959ef52369",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/4079f6ec-6d1b-4ab7-b1d8-67959ef52369/master.mp4"
+  }
+}
+  Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+  Stack: Error: Failed to extract block video: Command failed: ffmpeg -ss 0 -t 65 -i "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\master.mp4" -c copy -avoid_negative_ts 1 "C:\Users\brian\AppData\Local\Temp\worker-4079f6ec-6d1b-4ab7-b1d8-67959ef52369-1769129540273\block-0.mp4"
+'ffmpeg' is not recognized as an internal or external command,
+operable program or batch file.
+
+    at extractBlockVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:85:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:287:7)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)

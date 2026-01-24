@@ -13,6 +13,10 @@ import { promises as fs } from 'fs';
 
 const execAsync = promisify(exec);
 
+// FFmpeg paths for Windows/Linux
+const isWindows = process.platform === 'win32';
+const FFMPEG_PATH = isWindows ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
+
 export interface FacePosition {
   timestamp: number;
   x: number;
@@ -180,7 +184,7 @@ export async function detectActiveRegion(videoPath: string): Promise<Region> {
   try {
     // Use FFmpeg cropdetect filter to find active region
     const command = [
-      'ffmpeg',
+      FFMPEG_PATH,
       '-i', `"${videoPath}"`,
       '-vf', 'cropdetect=24:16:0',
       '-f', 'null',

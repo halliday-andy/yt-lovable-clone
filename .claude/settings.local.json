@@ -85,7 +85,21 @@
       "Bash(then sleep 10)",
       "Bash(npx tsx:*)",
       "Bash(for i in {1..12})",
-      "Bash(do echo \"Check $i/12:\")"
+      "Bash(do echo \"Check $i/12:\")",
+      "Bash(choco:*)",
+      "Bash(/c/redis/redis-cli.exe ping:*)",
+      "Bash(/c/ffmpeg/bin/ffmpeg.exe:*)",
+      "Bash(cmd /c \"start /B npm run worker > worker.log 2>&1\")",
+      "Bash(C:redisredis-cli.exe ping)",
+      "Bash(/c/ffmpeg/bin/ffprobe.exe:*)",
+      "Bash(/c/redis/redis-cli.exe DEL:*)",
+      "Bash(/c/redis/redis-cli.exe:*)",
+      "Bash(tee:*)",
+      "Bash(while read pid)",
+      "Bash(do taskkill //F //PID $pid)",
+      "Bash(for i in {1..6})",
+      "Bash(do sleep 10)",
+      "Bash(C:/redis-new/redis-server.exe --version)"
     ]
   }
 }

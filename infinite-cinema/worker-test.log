@@ -1,0 +1,17 @@
+
+> haiya-ai@1.0.0 worker
+> tsx src/workers/video-processing-worker.ts
+
+[dotenv@17.2.3] injecting env (14) from .env.local -- tip: 🔐 encrypt with Dotenvx: https://dotenvx.com
+
+🔧 Video Processing Worker Started
+   Queue: video-processing
+   Concurrency: 2
+   Waiting for jobs...
+
+It is highly recommended to use a minimum Redis version of 6.2.0
+             Current: 5.0.14.1
+It is highly recommended to use a minimum Redis version of 6.2.0
+             Current: 5.0.14.1
+It is highly recommended to use a minimum Redis version of 6.2.0
+             Current: 5.0.14.1

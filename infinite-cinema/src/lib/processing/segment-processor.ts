@@ -8,6 +8,10 @@ import { promisify } from 'util';
 
 const execAsync = promisify(exec);
 
+// FFmpeg paths for Windows/Linux
+const isWindows = process.platform === 'win32';
+const FFMPEG_PATH = isWindows ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
+
 // Segment configuration
 const SEGMENT_DURATION = 300; // 5 minutes per segment
 
@@ -187,7 +191,7 @@ async function generateSegmentProxy(
   duration: number
 ): Promise<void> {
   // FFmpeg command to extract segment and create 480p proxy
-  const command = `ffmpeg -ss ${startTime} -t ${duration} -i "${inputPath}" \
+  const command = `${FFMPEG_PATH} -ss ${startTime} -t ${duration} -i "${inputPath}" \
     -vf "scale=-2:480" \
     -c:v libx264 -crf 23 -preset fast \
     -c:a aac -b:a 128k \

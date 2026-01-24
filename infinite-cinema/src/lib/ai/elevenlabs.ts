@@ -7,11 +7,14 @@ const ELEVENLABS_API_URL = 'https://api.elevenlabs.io/v1/speech-to-text';
 const API_KEY = process.env.ELEVENLABS_API_KEY || '';
 
 export interface ScribeWord {
-  word: string;
+  text: string;  // ElevenLabs uses 'text', not 'word'
   start: number;
   end: number;
-  confidence: number;
-  speaker?: string;
+  confidence?: number;  // Optional in actual response
+  speaker_id?: string;  // ElevenLabs uses 'speaker_id'
+  speaker?: string;  // Legacy field for compatibility
+  type?: string;  // ElevenLabs includes 'type': 'word'
+  logprob?: number;  // ElevenLabs includes log probability
 }
 
 export interface ScribeSpeaker {

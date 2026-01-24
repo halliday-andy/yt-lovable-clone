@@ -3,6 +3,11 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import os from 'os';
 
+// Helper to get FFmpeg/FFprobe paths
+const isWindows = process.platform === 'win32';
+const FFMPEG_PATH = isWindows ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
+const FFPROBE_PATH = isWindows ? 'C:/ffmpeg/bin/ffprobe.exe' : 'ffprobe';
+
 export interface FFmpegProgress {
   frames: number;
   fps: number;
@@ -27,7 +32,7 @@ export async function executeFFmpeg(
   options: FFmpegOptions = {}
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    const ffmpeg = spawn('ffmpeg', args);
+    const ffmpeg = spawn(FFMPEG_PATH, args);
 
     let stderrData = '';
 
@@ -116,7 +121,7 @@ export async function getVideoMetadata(videoPath: string): Promise<{
   fileSize: number;
 }> {
   return new Promise((resolve, reject) => {
-    const ffprobe = spawn('ffprobe', [
+    const ffprobe = spawn(FFPROBE_PATH, [
       '-v', 'quiet',
       '-print_format', 'json',
       '-show_format',

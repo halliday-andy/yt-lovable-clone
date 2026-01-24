@@ -1,4 +1,10 @@
 @echo off
-REM Add FFmpeg to PATH and start video processing worker
-set PATH=%PATH%;C:\Users\brian\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin
+echo ================================
+echo Video Processing Worker
+echo ================================
+echo.
+echo Watching for video upload jobs...
+echo Press Ctrl+C to stop
+echo.
+
 npm run worker

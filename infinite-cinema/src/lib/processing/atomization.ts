@@ -7,6 +7,10 @@ import path from 'path';
 
 const execAsync = promisify(exec);
 
+// FFmpeg paths for Windows/Linux
+const isWindows = process.platform === 'win32';
+const FFMPEG_PATH = isWindows ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
+
 export interface Atom {
   start_time: number;
   end_time: number;
@@ -70,7 +74,7 @@ async function extractBlockVideo(
 
   // Use FFmpeg with stream copy for fast extraction
   const command = [
-    'ffmpeg',
+    FFMPEG_PATH,
     '-ss', block.start_time.toString(),
     '-t', duration.toString(),
     '-i', `"${masterPath}"`,
@@ -105,7 +109,8 @@ async function getTranscriptExcerpt(videoId: string, startTime: number, endTime:
   const segments = data.segments as Array<{ text: string; start: number; end: number }>;
 
   // Filter segments that overlap with the block timeframe
-  const relevantSegments = segments.filter((seg) => seg.start >= startTime && seg.end <= endTime);
+  // A segment overlaps if: segment.start < block.end AND segment.end > block.start
+  const relevantSegments = segments.filter((seg) => seg.start < endTime && seg.end > startTime);
 
   return relevantSegments.map((seg) => seg.text).join(' ');
 }

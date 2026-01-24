@@ -90,6 +90,27 @@ export function useVideos({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, sortField, sortOrder, limit]);
 
+  // Poll for updates when there are processing videos
+  useEffect(() => {
+    const hasProcessingVideos = videos.some(
+      (v) => v.status !== 'READY' && v.status !== 'ERROR'
+    );
+
+    if (!hasProcessingVideos) return;
+
+    console.log('[useVideos] Polling enabled - processing videos detected');
+
+    const pollInterval = setInterval(() => {
+      console.log('[useVideos] Polling for updates...');
+      fetchVideos();
+    }, 5000); // Poll every 5 seconds (less aggressive than single video page)
+
+    return () => {
+      console.log('[useVideos] Polling cleanup');
+      clearInterval(pollInterval);
+    };
+  }, [videos]);
+
   return {
     videos,
     loading,

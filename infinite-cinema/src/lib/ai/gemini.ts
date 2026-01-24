@@ -38,7 +38,6 @@ export async function analyzeWithGemini<T = unknown>(
     topK: number;
     maxOutputTokens: number;
     responseMimeType: string;
-    thinkingConfig?: ThinkingConfig;
   } = {
     temperature: 0.7,
     topP: 0.95,
@@ -47,9 +46,8 @@ export async function analyzeWithGemini<T = unknown>(
     responseMimeType: 'application/json',
   };
 
-  if (thinkingLevel) {
-    generationConfig.thinkingConfig = thinkingLevel;
-  }
+  // Note: thinkingLevel parameter preserved for API compatibility
+  // but not sent to Gemini API as thinkingConfig is not a supported field
 
   try {
     const model = genAI.getGenerativeModel({
