@@ -110,11 +110,25 @@ upload_batches    - Bulk upload tracking
 
 **Master Storage**: S3 Glacier Instant Retrieval (cold storage, rarely accessed)
 **Proxy Generation**: NOT IMPLEMENTED - `supabase_proxy_path` is null
-**Video Streaming**: `/api/videos/[id]/proxy` endpoint streams masters directly from S3
 
-This approach avoids generating 480p proxies since they're only needed for AI processing (which uses MP3 for transcription). Videos stream on-demand from S3 when users preview clips.
+### Clip Preview Strategy (NEW - 2026-01-24)
+**YouTube Embed with Timestamps** (Preferred):
+- Search results use YouTube iframe embed with `&t={seconds}` parameter
+- Instant loading, leverages YouTube's CDN
+- Perfect timestamp alignment (ElevenLabs timestamps are single source of truth)
+- Example: `https://www.youtube.com/embed/9ccGMdchdkE?start=119&autoplay=1`
 
-**Known Issue**: Timestamp alignment off by 30-90 seconds in some clips. Transcript timestamps don't match actual video playback position. Requires investigation of ElevenLabs timing vs FFmpeg metadata.
+**S3 Streaming** (Fallback):
+- Used only for non-YouTube videos or when YouTube URL unavailable
+- `/api/videos/[id]/proxy` endpoint streams masters directly from S3
+
+### Clip Editing Workflow
+1. **Preview**: YouTube embed (instant, accurate)
+2. **Save for editing**: Conform from S3 master (full quality)
+3. **Ghost Editor**: Trim with ±10s buffer
+4. **Export**: Final clip with captions, aspect ratio conversion
+
+**Timestamp Accuracy**: ElevenLabs transcription timestamps align perfectly with YouTube playback. Diagnostic logging detects container metadata issues (30-90s offsets) when present.
 
 ## Environment Variables Required
 
