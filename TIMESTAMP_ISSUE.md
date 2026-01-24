@@ -120,9 +120,35 @@ ffmpeg -i input.mp4 -map 0:a -ss $(ffprobe ...) -acodec libmp3lame output.mp3
 - `src/components/search/ClipPreview.tsx` - Video playback
 - `src/app/api/videos/[id]/proxy/route.ts` - Video streaming
 
-## Next Steps (Tomorrow)
-1. Run ffprobe on test video to check start_time metadata
-2. Log raw ElevenLabs response to inspect timestamp format
-3. Add debug logging to track timestamp transformations
-4. Test manual offset adjustment
-5. Implement proper fix based on findings
+## ✅ Investigation Complete (2026-01-24)
+
+### Changes Implemented:
+1. ✅ Enhanced `getVideoMetadata()` to capture `start_time` offsets from video/audio streams
+2. ✅ Added diagnostic logging to transcription pipeline:
+   - Logs video metadata before MP3 conversion
+   - Warns if non-zero start_time detected
+   - Logs first/last word timestamps from ElevenLabs
+   - Stores timing metadata in `videos.transcript_json.video_metadata`
+3. ✅ Created standalone diagnostic tool: `scripts/diagnose-timestamps.ts`
+4. ✅ Fixed TypeScript bugs in `transcription.ts`
+5. ✅ Created comprehensive testing guide: `TIMESTAMP_FIX_TESTING.md`
+
+### Root Cause Hypothesis:
+Video container has non-zero `start_time` metadata, but MP3 conversion resets to 0:00:00.
+This creates a systematic offset between ElevenLabs timestamps (MP3-based) and video playback (master-based).
+
+### Next Steps:
+1. **TESTING REQUIRED**: Run diagnostic on problem video to confirm offset
+   ```bash
+   npx ts-node scripts/diagnose-timestamps.ts "path/to/gluhwein-video.mp4"
+   ```
+
+2. **After confirming offset**, implement fix in `atomization.ts`:
+   - Apply `timingOffset` when storing atom timestamps
+   - See `TIMESTAMP_FIX_SUMMARY.md` for implementation details
+
+3. **Migration**: Re-process or retroactively adjust existing videos
+
+### Documentation:
+- See `TIMESTAMP_FIX_SUMMARY.md` for complete implementation details
+- See `TIMESTAMP_FIX_TESTING.md` for testing procedures

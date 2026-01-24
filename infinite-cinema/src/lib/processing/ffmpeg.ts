@@ -111,7 +111,7 @@ export async function generateProxy(
 /**
  * Extract video metadata using FFprobe
  * @param videoPath Path to video file
- * @returns Video metadata
+ * @returns Video metadata including start_time offsets
  */
 export async function getVideoMetadata(videoPath: string): Promise<{
   duration: number;
@@ -119,6 +119,9 @@ export async function getVideoMetadata(videoPath: string): Promise<{
   height: number;
   codec: string;
   fileSize: number;
+  videoStartTime: number;
+  audioStartTime: number;
+  formatStartTime: number;
 }> {
   return new Promise((resolve, reject) => {
     const ffprobe = spawn(FFPROBE_PATH, [
@@ -147,6 +150,7 @@ export async function getVideoMetadata(videoPath: string): Promise<{
       try {
         const data = JSON.parse(stdout);
         const videoStream = data.streams.find((s: { codec_type: string }) => s.codec_type === 'video');
+        const audioStream = data.streams.find((s: { codec_type: string }) => s.codec_type === 'audio');
 
         if (!videoStream) {
           reject(new Error('No video stream found'));
@@ -155,12 +159,20 @@ export async function getVideoMetadata(videoPath: string): Promise<{
 
         const stats = await fs.stat(videoPath);
 
+        // Extract start_time from streams and format
+        const videoStartTime = parseFloat(videoStream.start_time || '0');
+        const audioStartTime = parseFloat(audioStream?.start_time || '0');
+        const formatStartTime = parseFloat(data.format.start_time || '0');
+
         resolve({
           duration: parseFloat(data.format.duration) || 0,
           width: videoStream.width || 0,
           height: videoStream.height || 0,
           codec: videoStream.codec_name || 'unknown',
           fileSize: stats.size,
+          videoStartTime,
+          audioStartTime,
+          formatStartTime,
         });
       } catch (error) {
         reject(new Error(`Failed to parse FFprobe output: ${error instanceof Error ? error.message : 'Unknown error'}`));

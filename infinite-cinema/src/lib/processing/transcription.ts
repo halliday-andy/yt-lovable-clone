@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { transcribeVideo, transcribeAudioFile, type ScribeResponse } from '@/lib/ai/elevenlabs';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { createTempDir, cleanupTempDir, convertToMP3 } from './ffmpeg';
+import { createTempDir, cleanupTempDir, convertToMP3, getVideoMetadata } from './ffmpeg';
 
 export interface TranscriptSegment {
   text: string;
@@ -49,7 +49,7 @@ function groupWordsIntoSegments(words: ScribeResponse['words']): TranscriptSegme
       if (currentSegment && currentSegment.words.length > 0) {
         const text = currentSegment.words.map((w) => w.text).join(' ');
         const avgConfidence =
-          currentSegment.words.reduce((sum, w) => sum + w.confidence, 0) / currentSegment.words.length;
+          currentSegment.words.reduce((sum, w) => sum + (w.confidence || 1.0), 0) / currentSegment.words.length;
 
         segments.push({
           text,
@@ -73,9 +73,9 @@ function groupWordsIntoSegments(words: ScribeResponse['words']): TranscriptSegme
 
   // Add final segment
   if (currentSegment && currentSegment.words.length > 0) {
-    const text = currentSegment.words.map((w) => w.word).join(' ');
+    const text = currentSegment.words.map((w) => w.text).join(' ');
     const avgConfidence =
-      currentSegment.words.reduce((sum, w) => sum + w.confidence, 0) / currentSegment.words.length;
+      currentSegment.words.reduce((sum, w) => sum + (w.confidence || 1.0), 0) / currentSegment.words.length;
 
     segments.push({
       text,
@@ -141,6 +141,24 @@ export async function transcribeAndStore(
 
     console.log(`[Transcription ${videoId}] Using Cast List:`, castList);
 
+    // DIAGNOSTIC: Get video metadata BEFORE MP3 conversion to check for timing offsets
+    const videoMetadata = await getVideoMetadata(videoFilePath);
+    console.log(`[Transcription ${videoId}] Video metadata:`, {
+      duration: videoMetadata.duration,
+      videoStartTime: videoMetadata.videoStartTime,
+      audioStartTime: videoMetadata.audioStartTime,
+      formatStartTime: videoMetadata.formatStartTime,
+    });
+
+    // Log potential timing issues
+    if (videoMetadata.videoStartTime !== 0 || videoMetadata.audioStartTime !== 0 || videoMetadata.formatStartTime !== 0) {
+      console.warn(`[Transcription ${videoId}] ⚠️  WARNING: Non-zero start_time detected!`);
+      console.warn(`[Transcription ${videoId}]    Video stream: ${videoMetadata.videoStartTime}s`);
+      console.warn(`[Transcription ${videoId}]    Audio stream: ${videoMetadata.audioStartTime}s`);
+      console.warn(`[Transcription ${videoId}]    Container: ${videoMetadata.formatStartTime}s`);
+      console.warn(`[Transcription ${videoId}]    This may cause timestamp misalignment!`);
+    }
+
     // Convert video to MP3 to reduce file size for ElevenLabs upload
     tempDir = await createTempDir(`mp3-convert-${videoId}`);
     mp3FilePath = path.join(tempDir, 'audio.mp3');
@@ -166,6 +184,15 @@ export async function transcribeAndStore(
     // Transcribe MP3 audio file instead of video
     const scribeResponse = await transcribeAudioFile(mp3FilePath, castList);
 
+    // DEBUG: Log timestamp information for diagnosis
+    if (scribeResponse.words.length > 0) {
+      const firstWord = scribeResponse.words[0];
+      const lastWord = scribeResponse.words[scribeResponse.words.length - 1];
+      console.log(`[Transcription ${videoId}] First word: "${firstWord.text}" at ${firstWord.start}s`);
+      console.log(`[Transcription ${videoId}] Last word: "${lastWord.text}" at ${lastWord.end}s`);
+      console.log(`[Transcription ${videoId}] Total words: ${scribeResponse.words.length}`);
+    }
+
     // Group words into segments
     const segments = groupWordsIntoSegments(scribeResponse.words);
 
@@ -188,11 +215,20 @@ export async function transcribeAndStore(
       throw new Error(`Failed to store transcript: ${insertError.message}`);
     }
 
-    // Also store raw response in video record for debugging
+    // Also store raw response in video record for debugging, including timing metadata
     await supabase
       .from('videos')
       .update({
-        transcript_json: scribeResponse,
+        transcript_json: {
+          ...scribeResponse,
+          // DIAGNOSTIC: Store video timing metadata for timestamp correction
+          video_metadata: {
+            videoStartTime: videoMetadata.videoStartTime,
+            audioStartTime: videoMetadata.audioStartTime,
+            formatStartTime: videoMetadata.formatStartTime,
+            duration: videoMetadata.duration,
+          },
+        },
       })
       .eq('id', videoId);
 
