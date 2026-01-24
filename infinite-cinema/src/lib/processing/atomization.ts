@@ -135,9 +135,13 @@ meaningful moment that someone might want to find later.
 CONTEXT (Transcript excerpt):
 ${blockText}
 
-VIDEO SEGMENT: ${startTime} to ${endTime} seconds
+VIDEO SEGMENT: ${startTime} to ${endTime} seconds (in the full video)
 ENTITIES INVOLVED: ${resolvedEntities}
 NARRATIVE BLOCK: ${blockTitle} - ${blockDescription}
+
+IMPORTANT: You are analyzing an EXTRACTED video clip that starts at 0:00.
+Return timestamps RELATIVE to this clip (0-based), NOT absolute timestamps from the full video.
+Example: If the moment happens 5 seconds into THIS clip, return 5.0 (not ${startTime + 5}).
 
 YOUR ANALYSIS MUST INCLUDE:
 
@@ -309,6 +313,11 @@ export async function atomizeVideo(
           .lte('start_time_seconds', block.start_time + 0.1)
           .single();
 
+        // CRITICAL: Gemini returns timestamps relative to the extracted block (0-based)
+        // We must add the block's start_time to get absolute timestamps for the full video
+        const absoluteStartTime = block.start_time + atom.start_time;
+        const absoluteEndTime = block.start_time + atom.end_time;
+
         const { error: insertError } = await supabase.from('atoms').insert({
           video_id: videoId,
           block_id: blockData?.id || null,
@@ -327,8 +336,8 @@ export async function atomizeVideo(
           camera_angle: atom.camera_angle,
           lighting: atom.lighting,
           audio_texture: atom.audio_texture,
-          start_time_seconds: atom.start_time,
-          end_time_seconds: atom.end_time,
+          start_time_seconds: absoluteStartTime,
+          end_time_seconds: absoluteEndTime,
           transcript_excerpt: atom.transcript_excerpt,
           search_keywords: atom.search_keywords,
           confidence: 1.0,

@@ -103,7 +103,10 @@
       "Bash(start-all.bat)",
       "Bash(C:/redis/redis-cli.exe PING)",
       "Bash(./stop-all.bat)",
-      "Bash(psql \"postgresql://postgres.muxzbwbxikmpbauqemqh:Infinite%21Cinema%402025@aws-0-us-west-1.pooler.supabase.com:6543/postgres\" -c \"SELECT id, title, status, s3_master_key FROM videos WHERE user_id = \\(SELECT id FROM auth.users WHERE email = ''brian.maucere+test1@gmail.com''\\);\")"
+      "Bash(psql \"postgresql://postgres.muxzbwbxikmpbauqemqh:Infinite%21Cinema%402025@aws-0-us-west-1.pooler.supabase.com:6543/postgres\" -c \"SELECT id, title, status, s3_master_key FROM videos WHERE user_id = \\(SELECT id FROM auth.users WHERE email = ''brian.maucere+test1@gmail.com''\\);\")",
+      "Bash(git reset:*)",
+      "Bash(git restore:*)",
+      "Bash(npx ts-node:*)"
     ]
   }
 }
