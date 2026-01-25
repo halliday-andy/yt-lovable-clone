@@ -1226,3 +1226,36 @@ operable program or batch file.
     at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
     at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
     at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:27:40.785Z] [ERROR] [WORKER] Video processing failed for ebe4964a-3689-477d-af0c-de54928f6672
+  Data: {
+  "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+}
+  Error: Gemini video analysis error: Unexpected non-whitespace character after JSON at position 6677 (line 131 column 1)
+  Stack: Error: Gemini video analysis error: Unexpected non-whitespace character after JSON at position 6677 (line 131 column 1)
+    at analyzeVideoWithHighThinking (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:153:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeBlock (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:243:18)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:299:22)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:27:40.915Z] [ERROR] [WORKER] Job ebe4964a-3689-477d-af0c-de54928f6672 failed
+  Data: {
+  "jobId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "jobData": {
+    "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+  }
+}
+  Error: Gemini video analysis error: Unexpected non-whitespace character after JSON at position 6677 (line 131 column 1)
+  Stack: Error: Gemini video analysis error: Unexpected non-whitespace character after JSON at position 6677 (line 131 column 1)
+    at analyzeVideoWithHighThinking (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:153:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async atomizeBlock (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:243:18)
+    at async atomizeVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\atomization.ts:299:22)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)

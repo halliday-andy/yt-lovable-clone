@@ -147,7 +147,21 @@ export async function analyzeVideoWithHighThinking<T = unknown>(
       { text: prompt },
     ]);
 
-    return JSON.parse(result.response.text()) as T;
+    const responseText = result.response.text();
+
+    // Extract JSON from response (sometimes Gemini adds text before/after)
+    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.error('[Gemini] Response does not contain valid JSON:', responseText.substring(0, 500));
+      throw new Error('Gemini response does not contain valid JSON');
+    }
+
+    try {
+      return JSON.parse(jsonMatch[0]) as T;
+    } catch (parseError) {
+      console.error('[Gemini] Failed to parse JSON:', jsonMatch[0].substring(0, 500));
+      throw parseError;
+    }
   } catch (error) {
     if (error instanceof Error) {
       throw new Error(`Gemini video analysis error: ${error.message}`);
@@ -216,7 +230,21 @@ export async function analyzeVideoWithLowThinking<T = unknown>(
       { text: prompt },
     ]);
 
-    return JSON.parse(result.response.text()) as T;
+    const responseText = result.response.text();
+
+    // Extract JSON from response (sometimes Gemini adds text before/after)
+    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      console.error('[Gemini] Response does not contain valid JSON:', responseText.substring(0, 500));
+      throw new Error('Gemini response does not contain valid JSON');
+    }
+
+    try {
+      return JSON.parse(jsonMatch[0]) as T;
+    } catch (parseError) {
+      console.error('[Gemini] Failed to parse JSON:', jsonMatch[0].substring(0, 500));
+      throw parseError;
+    }
   } catch (error) {
     if (error instanceof Error) {
       throw new Error(`Gemini video analysis error: ${error.message}`);
