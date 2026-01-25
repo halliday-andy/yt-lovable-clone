@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import type { ProjectClipWithDetails, AspectRatio } from '@/lib/types/projects';
 import type { CaptionMode, CaptionStyle } from './CaptionControls';
 
@@ -15,6 +16,8 @@ export function VideoPlayer({ clips, aspectRatio, captionMode = 'none', captionS
   const videoRef = useRef<HTMLVideoElement>(null);
   const [currentClipIndex, setCurrentClipIndex] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   const currentClip = clips[currentClipIndex];
 
@@ -43,6 +46,26 @@ export function VideoPlayer({ clips, aspectRatio, captionMode = 'none', captionS
       videoRef.current.currentTime = BUFFER_BEFORE;
     }
   }, [currentClip]);
+
+  // Reset loading state when clip changes
+  useEffect(() => {
+    setIsLoading(true);
+    setHasError(false);
+  }, [videoUrl]);
+
+  const handleLoadStart = () => {
+    setIsLoading(true);
+    setHasError(false);
+  };
+
+  const handleCanPlay = () => {
+    setIsLoading(false);
+  };
+
+  const handleError = () => {
+    setIsLoading(false);
+    setHasError(true);
+  };
 
   // Track video time for caption display
   useEffect(() => {
@@ -99,13 +122,50 @@ export function VideoPlayer({ clips, aspectRatio, captionMode = 'none', captionS
 
   return (
     <div className={`${getAspectRatioClass()} max-w-4xl`}>
-      <div className="relative">
+      <div className="relative bg-black rounded-lg overflow-hidden">
+        {/* Loading indicator */}
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-10">
+            <div className="text-center">
+              <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
+              <p className="text-sm text-muted-foreground">Loading clip preview...</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Extracting from master video...
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Error state */}
+        {hasError && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-10">
+            <div className="text-center">
+              <p className="text-muted-foreground mb-2">Failed to load preview</p>
+              <button
+                className="px-3 py-1 rounded bg-primary text-primary-foreground text-sm"
+                onClick={() => {
+                  setHasError(false);
+                  setIsLoading(true);
+                  if (videoRef.current) {
+                    videoRef.current.load();
+                  }
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
+
         <video
           ref={videoRef}
           src={videoUrl}
           controls
-          className="w-full h-full rounded-lg"
-          preload="metadata"
+          className="w-full h-full"
+          preload="auto"
+          onLoadStart={handleLoadStart}
+          onCanPlay={handleCanPlay}
+          onError={handleError}
         >
           Your browser does not support video playback.
         </video>

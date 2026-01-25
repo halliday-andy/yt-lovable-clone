@@ -51,6 +51,7 @@ export async function GET(
       .select(`
         *,
         atom:atoms(
+          id,
           action,
           start_time_seconds,
           end_time_seconds,

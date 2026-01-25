@@ -4,15 +4,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { Download, Clock, Check } from 'lucide-react';
+import { Download, Clock, Check, Loader2 } from 'lucide-react';
 import type { AtomResult } from '@/hooks/use-search';
 
 interface ClipPreviewProps {
   atom: AtomResult;
 }
 
-// Ghost Editor buffer: fetch extra seconds around the atom for editing flexibility
-// User sees clip bounds visually, gets 5s lead-in and 10s tail for clean cuts
+// Ghost Editor buffer: the preview API extracts +5s before, +10s after
+// The video file itself is pre-trimmed, so we start at 0
 const CLIP_BUFFER = {
   BEFORE_SECONDS: 5,
   AFTER_SECONDS: 10,
@@ -22,21 +22,35 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
   const { showToast } = useToast();
 
-  // Calculate buffered clip bounds for preview and saving
-  const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
-  const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
-
-  // S3 streaming URL with timestamp fragment for preview
-  const videoUrl = atom.video_id ? `/api/videos/${atom.video_id}/proxy#t=${startTime}` : null;
+  // Use the buffered preview endpoint - extracts just the clip segment from S3
+  // This is MUCH faster than loading the full 37-minute video
+  const videoUrl = atom.id ? `/api/clips/preview/${atom.id}` : null;
 
   useEffect(() => {
     if (videoRef.current) {
-      // Set video to start at the buffered start time
-      videoRef.current.currentTime = startTime;
+      // The preview is already trimmed - start at the buffer point (5s in)
+      // This shows the actual atom start, with 5s before available for scrubbing back
+      videoRef.current.currentTime = CLIP_BUFFER.BEFORE_SECONDS;
     }
-  }, [startTime]);
+  }, [atom.id]);
+
+  const handleLoadStart = () => {
+    setIsLoading(true);
+    setHasError(false);
+  };
+
+  const handleCanPlay = () => {
+    setIsLoading(false);
+  };
+
+  const handleError = () => {
+    setIsLoading(false);
+    setHasError(true);
+  };
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -78,18 +92,50 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
 
   return (
     <div className="space-y-4">
-      {/* Video Player - S3 Streaming with Buffer */}
+      {/* Video Player - Buffered Clip Preview */}
       {videoUrl ? (
         <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            controls
-            className="w-full h-full"
-            preload="metadata"
-          >
-            Your browser does not support video playback.
-          </video>
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/80 z-10">
+              <div className="text-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary mx-auto mb-2" />
+                <p className="text-sm text-muted-foreground">Loading clip preview...</p>
+              </div>
+            </div>
+          )}
+          {hasError ? (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-center">
+                <p className="text-muted-foreground mb-2">Failed to load preview</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setHasError(false);
+                    setIsLoading(true);
+                    if (videoRef.current) {
+                      videoRef.current.load();
+                    }
+                  }}
+                >
+                  Retry
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              controls
+              className="w-full h-full"
+              preload="auto"
+              onLoadStart={handleLoadStart}
+              onCanPlay={handleCanPlay}
+              onError={handleError}
+            >
+              Your browser does not support video playback.
+            </video>
+          )}
         </div>
       ) : (
         <div className="bg-muted rounded-lg aspect-video flex items-center justify-center">
