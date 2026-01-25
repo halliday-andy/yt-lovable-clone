@@ -12,6 +12,7 @@ import { StagingArea } from './StagingArea';
 import { VideoPlayer } from './VideoPlayer';
 import { AspectRatioSelector } from './AspectRatioSelector';
 import { CaptionControls, type CaptionMode, type CaptionStyle } from './CaptionControls';
+import { ExportModal } from './ExportModal';
 import type { ProjectWithClips, ProjectClipWithDetails, AspectRatio } from '@/lib/types/projects';
 import { useProject } from '@/hooks/use-project';
 
@@ -28,6 +29,7 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
   const [activeClipId, setActiveClipId] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
   const [captionMode, setCaptionMode] = useState<CaptionMode>('none');
   const [captionStyle, setCaptionStyle] = useState<CaptionStyle>('clean');
 
@@ -86,8 +88,11 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
   };
 
   const handleExport = () => {
-    // TODO: Open export modal
-    alert('Export functionality coming soon!');
+    if (timelineClips.length === 0) {
+      alert('Add clips to timeline before exporting');
+      return;
+    }
+    setShowExportModal(true);
   };
 
   return (
@@ -253,6 +258,18 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
           </div>
         </div>
       </div>
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        projectId={currentProject.id}
+        projectName={currentProject.name}
+        clipCount={timelineClips.length}
+        aspectRatio={aspectRatio}
+        captionMode={captionMode}
+        captionStyle={captionStyle}
+      />
     </div>
   );
 }
