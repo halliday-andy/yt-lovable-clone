@@ -110,7 +110,9 @@
       "Bash(aws s3 ls:*)",
       "Bash(gh auth status:*)",
       "Bash(git remote:*)",
-      "Bash(git filter-branch:*)"
+      "Bash(git filter-branch:*)",
+      "Bash(git rebase:*)",
+      "Bash(1 <<'EOF'\ndrop 5a4e248b77ad80bf96e504224bd4f3e7447a681d\nEOF)"
     ]
   }
 }

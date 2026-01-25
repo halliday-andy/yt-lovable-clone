@@ -22,3 +22,5 @@ Thumbs.db
 
 # Temp directories
 .tmp.*
+.mp4
+*.mp4
