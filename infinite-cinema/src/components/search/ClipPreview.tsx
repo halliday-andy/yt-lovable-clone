@@ -11,9 +11,10 @@ interface ClipPreviewProps {
   atom: AtomResult;
 }
 
-// Ghost Editor buffer: fetch ±10 seconds around the atom
+// Ghost Editor buffer: fetch extra seconds around the atom for editing flexibility
+// User sees clip bounds visually, gets 5s lead-in and 10s tail for clean cuts
 const CLIP_BUFFER = {
-  BEFORE_SECONDS: 10,
+  BEFORE_SECONDS: 5,
   AFTER_SECONDS: 10,
 };
 
@@ -23,30 +24,19 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const [isSaved, setIsSaved] = useState(false);
   const { showToast } = useToast();
 
+  // Calculate buffered clip bounds for preview and saving
   const startTime = Math.max(0, atom.start_time_seconds - CLIP_BUFFER.BEFORE_SECONDS);
   const endTime = atom.end_time_seconds + CLIP_BUFFER.AFTER_SECONDS;
 
-  // Prefer YouTube embed with timestamp over S3 streaming
-  const youtubeUrl = atom.video?.youtube_url;
-  const useYouTube = !!youtubeUrl;
-
-  // Convert YouTube watch URL to embed URL with start time
-  const getYouTubeEmbedUrl = (url: string, startSeconds: number) => {
-    const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&?]+)/);
-    if (!videoIdMatch) return null;
-    const videoId = videoIdMatch[1];
-    return `https://www.youtube.com/embed/${videoId}?start=${Math.floor(startSeconds)}&autoplay=1`;
-  };
-
-  const embedUrl = useYouTube && youtubeUrl ? getYouTubeEmbedUrl(youtubeUrl, atom.start_time_seconds) : null;
-  const fallbackVideoUrl = !useYouTube && atom.video_id ? `/api/videos/${atom.video_id}/proxy` : null;
+  // S3 streaming URL with timestamp fragment for preview
+  const videoUrl = atom.video_id ? `/api/videos/${atom.video_id}/proxy#t=${startTime}` : null;
 
   useEffect(() => {
-    if (videoRef.current && fallbackVideoUrl) {
-      // Start playback at the atom's start time (only for fallback S3 streaming)
-      videoRef.current.currentTime = atom.start_time_seconds;
+    if (videoRef.current) {
+      // Set video to start at the buffered start time
+      videoRef.current.currentTime = startTime;
     }
-  }, [atom, fallbackVideoUrl]);
+  }, [startTime]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -88,22 +78,12 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
 
   return (
     <div className="space-y-4">
-      {/* Video Player */}
-      {embedUrl ? (
-        <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
-          <iframe
-            src={embedUrl}
-            className="w-full h-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            title="Video preview"
-          />
-        </div>
-      ) : fallbackVideoUrl ? (
+      {/* Video Player - S3 Streaming with Buffer */}
+      {videoUrl ? (
         <div className="relative bg-black rounded-lg overflow-hidden aspect-video">
           <video
             ref={videoRef}
-            src={`${fallbackVideoUrl}#t=${startTime}`}
+            src={videoUrl}
             controls
             className="w-full h-full"
             preload="metadata"

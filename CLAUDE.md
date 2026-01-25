@@ -118,17 +118,22 @@ upload_batches    - Bulk upload tracking
 - Perfect timestamp alignment (ElevenLabs timestamps are single source of truth)
 - Example: `https://www.youtube.com/embed/9ccGMdchdkE?start=119&autoplay=1`
 
-**S3 Streaming** (Fallback):
-- Used only for non-YouTube videos or when YouTube URL unavailable
+**S3 Streaming**:
 - `/api/videos/[id]/proxy` endpoint streams masters directly from S3
+- Clips include +5s before / +10s after buffer for editing flexibility
 
 ### Clip Editing Workflow
-1. **Preview**: YouTube embed (instant, accurate)
-2. **Save for editing**: Conform from S3 master (full quality)
-3. **Ghost Editor**: Trim with ±10s buffer
+1. **Preview**: S3 streaming with buffer (+5s before, +10s after)
+2. **Save for editing**: Clip saved with buffer included
+3. **Ghost Editor**: Trim handles allow fine-tuning within buffered range
 4. **Export**: Final clip with captions, aspect ratio conversion
 
-**Timestamp Accuracy**: ElevenLabs transcription timestamps align perfectly with YouTube playback. Diagnostic logging detects container metadata issues (30-90s offsets) when present.
+**Buffer Rationale**:
+- +5s before: Minimal lead-in context (user sees moment start quickly)
+- +10s after: Extra tail for clean editing cuts
+- User sees exact clip bounds in preview, can save immediately or adjust
+
+**Timestamp Accuracy**: ElevenLabs transcription timestamps are single source of truth. Atom timestamps are adjusted by block start_time offset to ensure absolute accuracy within full video.
 
 ## Environment Variables Required
 

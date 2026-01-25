@@ -30,7 +30,7 @@ interface SingleGhostEditorProps {
 }
 
 const CLIP_BUFFER = {
-  BEFORE_SECONDS: 10,
+  BEFORE_SECONDS: 5,
   AFTER_SECONDS: 10,
 };
 

@@ -42,13 +42,12 @@ export async function GET(request: NextRequest) {
           end_time_seconds,
           emotion,
           transcript_excerpt,
-          video_id
-        ),
-        video:atoms(
-          videos(
+          video_id,
+          video:videos(
             title,
-            proxy_url,
-            master_url
+            youtube_url,
+            supabase_proxy_path,
+            s3_master_key
           )
         ),
         folder:clip_folders(
