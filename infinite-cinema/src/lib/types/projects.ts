@@ -43,6 +43,7 @@ export interface FaceTrackingData {
 
 export interface ProjectClipWithDetails extends ProjectClip {
   atom?: {
+    id: string;
     action: string;
     start_time_seconds: number;
     end_time_seconds: number;

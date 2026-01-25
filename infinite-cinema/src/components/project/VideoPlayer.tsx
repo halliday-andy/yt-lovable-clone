@@ -30,14 +30,17 @@ export function VideoPlayer({ clips, aspectRatio, captionMode = 'none', captionS
   };
 
   // Get video URL for current clip
-  const videoUrl = currentClip?.atom?.video_id
-    ? `/api/videos/${currentClip.atom.video_id}/proxy`
+  // Use buffered preview API instead of full video proxy
+  const videoUrl = currentClip?.atom?.id
+    ? `/api/clips/preview/${currentClip.atom.id}`
     : null;
 
   useEffect(() => {
     if (videoRef.current && currentClip?.atom) {
-      const startTime = currentClip.trim_start_seconds ?? currentClip.atom.start_time_seconds;
-      videoRef.current.currentTime = startTime;
+      // Preview clip is buffered (+5s before, +10s after)
+      // So the actual clip starts at 5 seconds into the preview
+      const BUFFER_BEFORE = 5;
+      videoRef.current.currentTime = BUFFER_BEFORE;
     }
   }, [currentClip]);
 
