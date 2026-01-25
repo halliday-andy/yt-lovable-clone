@@ -55,7 +55,8 @@ export function ProcessingStatus({
         <div className="space-y-4">
           {PROCESSING_STEPS.map((step, index) => {
             const isCurrentStep = step.status === status;
-            const isPastStep = index < currentStepIndex;
+            // If status is READY (complete), all steps including READY should be marked as past
+            const isPastStep = isComplete ? index <= currentStepIndex : index < currentStepIndex;
             const isActive = isCurrentStep || isPastStep;
 
             return (
