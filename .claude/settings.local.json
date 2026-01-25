@@ -107,7 +107,10 @@
       "Bash(git reset:*)",
       "Bash(git restore:*)",
       "Bash(npx ts-node:*)",
-      "Bash(aws s3 ls:*)"
+      "Bash(aws s3 ls:*)",
+      "Bash(gh auth status:*)",
+      "Bash(git remote:*)",
+      "Bash(git filter-branch:*)"
     ]
   }
 }
