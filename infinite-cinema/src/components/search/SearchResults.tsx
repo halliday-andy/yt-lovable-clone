@@ -7,10 +7,12 @@ import type { SearchResults as SearchResultsType } from '@/hooks/use-search';
 interface SearchResultsProps {
   results: SearchResultsType;
   isLoading?: boolean;
+  selectedAtomIds?: Set<string>;
+  onAtomSelect?: (atomId: string, selected: boolean) => void;
   onAtomClick?: (atomId: string) => void;
 }
 
-export function SearchResults({ results, isLoading, onAtomClick }: SearchResultsProps) {
+export function SearchResults({ results, isLoading, selectedAtomIds, onAtomSelect, onAtomClick }: SearchResultsProps) {
   // Loading state with skeletons
   if (isLoading) {
     return (
@@ -50,6 +52,8 @@ export function SearchResults({ results, isLoading, onAtomClick }: SearchResults
             key={atom.id}
             atom={atom}
             onClick={() => onAtomClick?.(atom.id)}
+            isSelected={selectedAtomIds?.has(atom.id)}
+            onSelect={onAtomSelect}
           />
         ))}
       </div>
