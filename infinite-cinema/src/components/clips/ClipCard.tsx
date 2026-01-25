@@ -26,9 +26,9 @@ export function ClipCard({ clip, onDelete, onEdit }: ClipCardProps) {
   return (
     <Card className="p-4 hover:shadow-lg transition-shadow">
       {/* Video Title */}
-      {clip.video && (
+      {clip.atom?.video && (
         <div className="text-xs text-muted-foreground mb-2 font-medium">
-          {clip.video.title}
+          {clip.atom.video.title}
         </div>
       )}
 
