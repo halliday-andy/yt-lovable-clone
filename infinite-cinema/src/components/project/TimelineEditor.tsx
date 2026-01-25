@@ -11,6 +11,7 @@ import { Timeline } from './Timeline';
 import { StagingArea } from './StagingArea';
 import { VideoPlayer } from './VideoPlayer';
 import { AspectRatioSelector } from './AspectRatioSelector';
+import { CaptionControls, type CaptionMode, type CaptionStyle } from './CaptionControls';
 import type { ProjectWithClips, ProjectClipWithDetails, AspectRatio } from '@/lib/types/projects';
 import { useProject } from '@/hooks/use-project';
 
@@ -26,6 +27,9 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>('16:9');
   const [activeClipId, setActiveClipId] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [captionMode, setCaptionMode] = useState<CaptionMode>('none');
+  const [captionStyle, setCaptionStyle] = useState<CaptionStyle>('clean');
 
   const currentProject = project || initialProject;
   const timelineClips = currentProject.clips || [];
@@ -130,7 +134,11 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
               value={aspectRatio}
               onChange={setAspectRatio}
             />
-            <Button variant="outline" size="sm">
+            <Button
+              variant={showSettings ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setShowSettings(!showSettings)}
+            >
               <Settings className="h-4 w-4 mr-2" />
               Settings
             </Button>
@@ -143,18 +151,44 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 overflow-hidden flex flex-col">
-        {/* Video Preview */}
-        <div className="flex-shrink-0 bg-black/95 flex items-center justify-center p-4" style={{ height: '40vh' }}>
-          <VideoPlayer
-            clips={timelineClips}
-            aspectRatio={aspectRatio}
-          />
-        </div>
+      <div className="flex-1 overflow-hidden flex">
+        {/* Settings Panel */}
+        {showSettings && (
+          <div className="w-80 border-r bg-background overflow-y-auto p-4">
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Project Settings</h3>
+              </div>
 
-        {/* Timeline */}
-        <div className="flex-1 overflow-y-auto">
-          <div className="container mx-auto p-4 space-y-6">
+              {/* Caption Settings */}
+              <div>
+                <h4 className="text-sm font-semibold mb-3">Captions</h4>
+                <CaptionControls
+                  mode={captionMode}
+                  style={captionStyle}
+                  onModeChange={setCaptionMode}
+                  onStyleChange={setCaptionStyle}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Video and Timeline Area */}
+        <div className="flex-1 overflow-hidden flex flex-col">
+          {/* Video Preview */}
+          <div className="flex-shrink-0 bg-black/95 flex items-center justify-center p-4" style={{ height: '40vh' }}>
+            <VideoPlayer
+              clips={timelineClips}
+              aspectRatio={aspectRatio}
+              captionMode={captionMode}
+              captionStyle={captionStyle}
+            />
+          </div>
+
+          {/* Timeline */}
+          <div className="flex-1 overflow-y-auto">
+            <div className="container mx-auto p-4 space-y-6">
             {/* Timeline Section */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -214,6 +248,7 @@ export function TimelineEditor({ project: initialProject }: TimelineEditorProps)
                 projectId={currentProject.id}
                 onAddToTimeline={addClip}
               />
+            </div>
             </div>
           </div>
         </div>

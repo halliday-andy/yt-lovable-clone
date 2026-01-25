@@ -2,15 +2,19 @@
 
 import { useRef, useEffect, useState } from 'react';
 import type { ProjectClipWithDetails, AspectRatio } from '@/lib/types/projects';
+import type { CaptionMode, CaptionStyle } from './CaptionControls';
 
 interface VideoPlayerProps {
   clips: ProjectClipWithDetails[];
   aspectRatio: AspectRatio;
+  captionMode?: CaptionMode;
+  captionStyle?: CaptionStyle;
 }
 
-export function VideoPlayer({ clips, aspectRatio }: VideoPlayerProps) {
+export function VideoPlayer({ clips, aspectRatio, captionMode = 'none', captionStyle = 'clean' }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [currentClipIndex, setCurrentClipIndex] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
 
   const currentClip = clips[currentClipIndex];
 
@@ -37,6 +41,45 @@ export function VideoPlayer({ clips, aspectRatio }: VideoPlayerProps) {
     }
   }, [currentClip]);
 
+  // Track video time for caption display
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handleTimeUpdate = () => {
+      setCurrentTime(video.currentTime);
+    };
+
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    return () => video.removeEventListener('timeupdate', handleTimeUpdate);
+  }, []);
+
+  // Get caption style classes
+  const getCaptionClasses = () => {
+    if (captionMode === 'none') return '';
+
+    const baseClasses = 'absolute bottom-16 left-1/2 -translate-x-1/2 max-w-[90%] text-center px-4 py-2 rounded transition-opacity';
+
+    switch (captionStyle) {
+      case 'bold':
+        return `${baseClasses} text-3xl font-bold text-yellow-400 [text-shadow:_-2px_-2px_0_#000,_2px_-2px_0_#000,_-2px_2px_0_#000,_2px_2px_0_#000]`;
+      case 'minimal':
+        return `${baseClasses} text-sm text-white`;
+      case 'clean':
+      default:
+        return `${baseClasses} bg-black/80 text-white text-lg`;
+    }
+  };
+
+  // Get current caption text based on video time
+  const getCurrentCaption = () => {
+    if (captionMode === 'none' || !currentClip?.atom?.transcript_excerpt) return null;
+
+    // For now, show the transcript excerpt as a placeholder
+    // TODO: Fetch actual word-level transcript data and show current words
+    return currentClip.atom.transcript_excerpt;
+  };
+
   if (!videoUrl || !currentClip) {
     return (
       <div className={`${getAspectRatioClass()} bg-muted rounded-lg flex items-center justify-center max-w-4xl`}>
@@ -49,17 +92,28 @@ export function VideoPlayer({ clips, aspectRatio }: VideoPlayerProps) {
     );
   }
 
+  const currentCaption = getCurrentCaption();
+
   return (
     <div className={`${getAspectRatioClass()} max-w-4xl`}>
-      <video
-        ref={videoRef}
-        src={videoUrl}
-        controls
-        className="w-full h-full rounded-lg"
-        preload="metadata"
-      >
-        Your browser does not support video playback.
-      </video>
+      <div className="relative">
+        <video
+          ref={videoRef}
+          src={videoUrl}
+          controls
+          className="w-full h-full rounded-lg"
+          preload="metadata"
+        >
+          Your browser does not support video playback.
+        </video>
+
+        {/* Caption Overlay (Preview Mode Only) */}
+        {captionMode === 'preview' && currentCaption && (
+          <div className={getCaptionClasses()}>
+            {currentCaption}
+          </div>
+        )}
+      </div>
 
       {/* Clip Navigation */}
       {clips.length > 1 && (

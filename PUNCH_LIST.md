@@ -1,12 +1,13 @@
-# Infinite Cinema - Implementation Punch List
+# Infinite Cinema - Phase 8 Punch List
 **Last Updated**: 2026-01-25
 **Current Status**: 37-min video successfully atomized and in cold storage
+**Phase**: Phase 8 - Multi-Clip Project Editor & Export
 
 ---
 
 ## 🎯 CRITICAL PATH (Must Have for MVP)
 
-### P0-001: Multi-Clip Project Editor (New Feature - HIGH EFFORT)
+### P8-001: Multi-Clip Project Editor (New Feature - HIGH EFFORT)
 **Status**: Not Started
 **Priority**: CRITICAL
 **Estimated Effort**: 2-3 days
@@ -101,11 +102,11 @@ Build the core project-based editing workflow that replaces the current "saved c
 
 ---
 
-### P0-002: Aspect Ratio Switching with Face Tracking (HIGH EFFORT)
+### P8-002: Aspect Ratio Switching with Face Tracking (HIGH EFFORT)
 **Status**: Partially Implemented
 **Priority**: CRITICAL
 **Estimated Effort**: 1-2 days
-**Dependencies**: P0-001
+**Dependencies**: P8-001
 
 **Description**:
 Allow editors to switch between 16:9, 9:16, and 1:1 aspect ratios with automatic face tracking for vertical formats.
@@ -148,11 +149,11 @@ Allow editors to switch between 16:9, 9:16, and 1:1 aspect ratios with automatic
 
 ---
 
-### P0-003: Multi-Clip Export with FFmpeg Stitching (HIGH EFFORT)
+### P8-003: Multi-Clip Export with FFmpeg Stitching (HIGH EFFORT)
 **Status**: Not Started
 **Priority**: CRITICAL
 **Estimated Effort**: 1-2 days
-**Dependencies**: P0-001, P0-002
+**Dependencies**: P8-001, P8-002
 
 **Description**:
 Export project as single MP4 video with all clips stitched together, respecting trim points, aspect ratios, and captions.
@@ -211,11 +212,11 @@ Export project as single MP4 video with all clips stitched together, respecting 
 
 ---
 
-### P0-004: Caption System with 3 Modes (MEDIUM EFFORT)
+### P8-004: Caption System with 3 Modes (MEDIUM EFFORT)
 **Status**: Not Started
 **Priority**: HIGH
 **Estimated Effort**: 1 day
-**Dependencies**: P0-001
+**Dependencies**: P8-001
 
 **Description**:
 Implement caption system with preview-only and burn-in modes, 3 caption styles.
@@ -262,7 +263,7 @@ Implement caption system with preview-only and burn-in modes, 3 caption styles.
 
 ---
 
-### P0-005: Clip Preview Shows Buffered Range Only (MEDIUM EFFORT)
+### P8-005: Clip Preview Shows Buffered Range Only (MEDIUM EFFORT)
 **Status**: Issue Identified
 **Priority**: HIGH
 **Estimated Effort**: 4-6 hours
@@ -322,11 +323,11 @@ The `#t=${startTime}` URL fragment is just a playback hint. Browser still loads 
 
 ## 🔧 MEDIUM PRIORITY (Important but not blocking)
 
-### P1-001: Keyboard Shortcuts for Editor
+### P8-P1-001: Keyboard Shortcuts for Editor
 **Status**: Not Started
 **Priority**: MEDIUM
 **Estimated Effort**: 2-3 hours
-**Dependencies**: P0-001
+**Dependencies**: P8-001
 
 **Shortcuts**:
 - `Space` - Play/Pause
@@ -348,11 +349,11 @@ The `#t=${startTime}` URL fragment is just a playback hint. Browser still loads 
 
 ---
 
-### P1-002: Undo/Redo for Editor Actions
+### P8-P1-002: Undo/Redo for Editor Actions
 **Status**: Not Started
 **Priority**: MEDIUM
 **Estimated Effort**: 3-4 hours
-**Dependencies**: P0-001
+**Dependencies**: P8-001
 
 **Implementation**:
 - Track action history (clip add, remove, reorder, trim)
@@ -366,11 +367,11 @@ The `#t=${startTime}` URL fragment is just a playback hint. Browser still loads 
 
 ---
 
-### P1-003: Transition Effects Between Clips
+### P8-P1-003: Transition Effects Between Clips
 **Status**: Not Started
 **Priority**: LOW
 **Estimated Effort**: 4-6 hours
-**Dependencies**: P0-003
+**Dependencies**: P8-003
 
 **Transitions**:
 - None (cut)
@@ -388,11 +389,11 @@ The `#t=${startTime}` URL fragment is just a playback hint. Browser still loads 
 
 ---
 
-### P1-004: Audio Normalization
+### P8-P1-004: Audio Normalization
 **Status**: Not Started
 **Priority**: MEDIUM
 **Estimated Effort**: 2-3 hours
-**Dependencies**: P0-003
+**Dependencies**: P8-003
 
 **Description**:
 Normalize audio levels across clips so volume is consistent.
@@ -406,11 +407,11 @@ Normalize audio levels across clips so volume is consistent.
 
 ---
 
-### P1-005: Save Clips to Library (Optional Feature)
+### P8-P1-005: Save Clips to Library (Optional Feature)
 **Status**: Not Started
 **Priority**: LOW
 **Estimated Effort**: 2 hours
-**Dependencies**: P0-001
+**Dependencies**: P8-001
 
 **Description**:
 Allow users to save favorite clips for reuse across projects.
@@ -490,7 +491,7 @@ Current search uses keyword matching. Should use vector similarity for semantic 
 - Video upload
 - Search results
 - Face tracking analysis
-- Export progress (already planned in P0-003)
+- Export progress (already planned in P8-003)
 
 ---
 
@@ -551,29 +552,29 @@ Once P0 items are complete, test:
 ## 🚀 RECOMMENDED IMPLEMENTATION ORDER
 
 ### Day 1: Foundation
-1. ✅ Database schema for projects (P0-001 Task 1)
-2. ✅ API routes for projects (P0-001 Task 6)
-3. ✅ Search results checkbox UI (P0-001 Task 2)
+1. ✅ Database schema for projects (P8-001 Task 1)
+2. ✅ API routes for projects (P8-001 Task 6)
+3. ✅ Search results checkbox UI (P8-001 Task 2)
 
 ### Day 2: Core Editor
-4. ✅ Project editor page structure (P0-001 Task 3)
-5. ✅ Timeline component (P0-001 Task 4)
-6. ✅ Staging area component (P0-001 Task 5)
+4. ✅ Project editor page structure (P8-001 Task 3)
+5. ✅ Timeline component (P8-001 Task 4)
+6. ✅ Staging area component (P8-001 Task 5)
 7. ✅ Drag-and-drop functionality
 
 ### Day 3: Playback & Preview
-8. ✅ Clip preview buffering (P0-005)
+8. ✅ Clip preview buffering (P8-005)
 9. ✅ Timeline video player
-10. ✅ Aspect ratio switching UI (P0-002 Task 1)
+10. ✅ Aspect ratio switching UI (P8-002 Task 1)
 
 ### Day 4: Export & Captions
-11. ✅ Caption system (P0-004)
-12. ✅ Single-clip export (P0-003 Task 1)
+11. ✅ Caption system (P8-004)
+12. ✅ Single-clip export (P8-003 Task 1)
 13. ✅ Multi-clip stitching
 
 ### Day 5: Face Tracking & Polish
-14. ✅ Face tracking integration (P0-002 Task 2)
-15. ✅ Batch export (P0-003 Task 2)
+14. ✅ Face tracking integration (P8-002 Task 2)
+15. ✅ Batch export (P8-003 Task 2)
 16. ✅ Post-export cleanup
 17. ✅ Bug fixes and testing
 
@@ -596,10 +597,10 @@ Once P0 items are complete, test:
 - ✅ Saved Clips API returns proper data
 
 ### Known Limitations
-- Preview shows entire video (see P0-005)
-- No multi-clip compilation yet (see P0-001)
-- Captions not implemented (see P0-004)
-- Face tracking not implemented (see P0-002)
+- Preview shows entire video (see P8-005)
+- No multi-clip compilation yet (see P8-001)
+- Captions not implemented (see P8-004)
+- Face tracking not implemented (see P8-002)
 
 ### Performance Considerations
 - S3 Glacier Instant Retrieval has 1-5 min first-byte latency
