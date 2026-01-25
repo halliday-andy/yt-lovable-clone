@@ -1259,3 +1259,162 @@ operable program or batch file.
     at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:147:5)
     at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
     at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:38:02.636Z] [ERROR] [WORKER] Video processing failed for ebe4964a-3689-477d-af0c-de54928f6672
+  Data: {
+  "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+}
+  Error: Failed to upload segment: The object exceeded the maximum allowed size
+  Stack: Error: Failed to upload segment: The object exceeded the maximum allowed size
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:120:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:192:7)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:38:02.749Z] [ERROR] [WORKER] Job ebe4964a-3689-477d-af0c-de54928f6672 failed
+  Data: {
+  "jobId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "jobData": {
+    "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+  }
+}
+  Error: Failed to upload segment: The object exceeded the maximum allowed size
+  Stack: Error: Failed to upload segment: The object exceeded the maximum allowed size
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:120:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:192:7)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:38:13.036Z] [ERROR] [WORKER] Video processing failed for ebe4964a-3689-477d-af0c-de54928f6672
+  Data: {
+  "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+}
+  Error: The specified key does not exist.
+  Stack: NoSuchKey: The specified key does not exist.
+    at AwsRestXmlProtocol.handleError (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\core\dist-cjs\submodules\protocols\index.js:1834:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async AwsRestXmlProtocol.deserializeResponse (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\core\dist-cjs\submodules\protocols\index.js:307:13)
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\core\dist-cjs\submodules\schema\index.js:26:24
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:386:20
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\middleware-retry\dist-cjs\index.js:254:46
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:63:28
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:90:20
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-logger\dist-cjs\index.js:5:26
+    at async getS3ObjectMetadata (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\storage\s3-stream.ts:115:20)
+[2026-01-25T01:38:13.199Z] [ERROR] [WORKER] Job ebe4964a-3689-477d-af0c-de54928f6672 failed
+  Data: {
+  "jobId": "ebe4964a-3689-477d-af0c-de54928f6672",
+  "jobData": {
+    "videoId": "ebe4964a-3689-477d-af0c-de54928f6672",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/ebe4964a-3689-477d-af0c-de54928f6672/master.mp4"
+  }
+}
+  Error: The specified key does not exist.
+  Stack: NoSuchKey: The specified key does not exist.
+    at AwsRestXmlProtocol.handleError (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\core\dist-cjs\submodules\protocols\index.js:1834:27)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async AwsRestXmlProtocol.deserializeResponse (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\core\dist-cjs\submodules\protocols\index.js:307:13)
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\core\dist-cjs\submodules\schema\index.js:26:24
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:386:20
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@smithy\middleware-retry\dist-cjs\index.js:254:46
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:63:28
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-sdk-s3\dist-cjs\index.js:90:20
+    at async C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\@aws-sdk\middleware-logger\dist-cjs\index.js:5:26
+    at async getS3ObjectMetadata (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\storage\s3-stream.ts:115:20)
+[2026-01-25T01:55:54.124Z] [ERROR] [WORKER] Video processing failed for 51955a45-8440-45ae-8f40-232764d0d45d
+  Data: {
+  "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+}
+  Error: Failed to upload segment: The object exceeded the maximum allowed size
+  Stack: Error: Failed to upload segment: The object exceeded the maximum allowed size
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:120:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:192:7)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T01:55:54.324Z] [ERROR] [WORKER] Job 51955a45-8440-45ae-8f40-232764d0d45d failed
+  Data: {
+  "jobId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "jobData": {
+    "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+  }
+}
+  Error: Failed to upload segment: The object exceeded the maximum allowed size
+  Stack: Error: Failed to upload segment: The object exceeded the maximum allowed size
+    at processVideoSegment (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segment-processor.ts:120:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:192:7)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T02:00:14.910Z] [ERROR] [WORKER] Video processing failed for 51955a45-8440-45ae-8f40-232764d0d45d
+  Data: {
+  "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+}
+  Error: Gemini API error: Expected double-quoted property name in JSON at position 3660 (line 123 column 7)
+  Stack: Error: Gemini API error: Expected double-quoted property name in JSON at position 3660 (line 123 column 7)
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T02:00:15.089Z] [ERROR] [WORKER] Job 51955a45-8440-45ae-8f40-232764d0d45d failed
+  Data: {
+  "jobId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "jobData": {
+    "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+  }
+}
+  Error: Gemini API error: Expected double-quoted property name in JSON at position 3660 (line 123 column 7)
+  Stack: Error: Gemini API error: Expected double-quoted property name in JSON at position 3660 (line 123 column 7)
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T02:04:09.880Z] [ERROR] [WORKER] Video processing failed for 51955a45-8440-45ae-8f40-232764d0d45d
+  Data: {
+  "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+  "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+}
+  Error: Gemini API error: Unterminated string in JSON at position 1903 (line 45 column 32)
+  Stack: Error: Gemini API error: Unterminated string in JSON at position 1903 (line 45 column 32)
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)
+[2026-01-25T02:04:10.049Z] [ERROR] [WORKER] Job 51955a45-8440-45ae-8f40-232764d0d45d failed
+  Data: {
+  "jobId": "51955a45-8440-45ae-8f40-232764d0d45d",
+  "jobData": {
+    "videoId": "51955a45-8440-45ae-8f40-232764d0d45d",
+    "userId": "9722ed64-cba3-4e39-a335-ee4aed28e141",
+    "s3MasterKey": "masters/9722ed64-cba3-4e39-a335-ee4aed28e141/51955a45-8440-45ae-8f40-232764d0d45d/master.mp4"
+  }
+}
+  Error: Gemini API error: Unterminated string in JSON at position 1903 (line 45 column 32)
+  Stack: Error: Gemini API error: Unterminated string in JSON at position 1903 (line 45 column 32)
+    at analyzeWithGemini (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\ai\gemini.ts:66:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async segmentVideo (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\lib\processing\segmentation.ts:91:20)
+    at async processVideoJob (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:128:32)
+    at async Worker.import_bullmq.Worker.connection.host (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\src\workers\video-processing-worker.ts:253:5)
+    at async <anonymous> (C:\Users\brian\OneDrive\Documents\Claude Code\infinite-cinema\node_modules\bullmq\src\classes\worker.ts:990:26)

@@ -59,11 +59,16 @@ export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorPro
   const minTime = Math.max(0, atomStart - CLIP_BUFFER.BEFORE_SECONDS);
   const maxTime = atomEnd + CLIP_BUFFER.AFTER_SECONDS;
 
+  // Get video URL - prefer S3 streaming via proxy API
+  const videoUrl = currentClip.atom?.video_id
+    ? `/api/videos/${currentClip.atom.video_id}/proxy#t=${minTime}`
+    : null;
+
   useEffect(() => {
-    if (videoRef.current && currentClip.video?.proxy_url) {
+    if (videoRef.current && videoUrl) {
       videoRef.current.currentTime = currentSettings.startTime;
     }
-  }, [currentClip, currentSettings, selectedIndex]);
+  }, [currentClip, currentSettings, selectedIndex, videoUrl]);
 
   const handleTrimChange = (start: number, end: number) => {
     const updated = [...clipSettings];
@@ -179,8 +184,8 @@ export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorPro
               <p className="text-sm text-muted-foreground">
                 {clips.length} clips • {Math.floor(totalDuration / 60)}:{String(Math.floor(totalDuration % 60)).padStart(2, '0')} total
               </p>
-            ) : currentClip.video ? (
-              <p className="text-sm text-muted-foreground">{currentClip.video.title}</p>
+            ) : currentClip.atom?.video ? (
+              <p className="text-sm text-muted-foreground">{currentClip.atom.video.title}</p>
             ) : null}
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
@@ -237,11 +242,11 @@ export function GhostEditor({ clips, onClose, onSave, onExport }: GhostEditorPro
 
           {/* Video Preview */}
           <div className="flex justify-center bg-black rounded-lg overflow-hidden">
-            {currentClip.video?.proxy_url ? (
+            {videoUrl ? (
               <div className={`relative ${getAspectRatioClass()} w-full max-w-3xl`}>
                 <video
                   ref={videoRef}
-                  src={`${currentClip.video.proxy_url}#t=${minTime}`}
+                  src={videoUrl}
                   controls
                   className="w-full h-full"
                   preload="metadata"

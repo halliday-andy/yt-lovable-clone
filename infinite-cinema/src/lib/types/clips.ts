@@ -37,11 +37,12 @@ export interface SavedClipWithDetails extends SavedClip {
     emotion: string | null;
     transcript_excerpt: string | null;
     video_id: string;
-  };
-  video?: {
-    title: string;
-    proxy_url: string | null;
-    master_url: string | null;
+    video?: {
+      title: string;
+      youtube_url: string | null;
+      supabase_proxy_path: string | null;
+      s3_master_key: string | null;
+    };
   };
   folder?: {
     name: string;
