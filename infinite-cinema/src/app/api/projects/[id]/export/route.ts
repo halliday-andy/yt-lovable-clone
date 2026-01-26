@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { exportProject, exportProjectBatch } from '@/lib/processing/video-export';
-import { join } from 'path';
+import { join, basename } from 'path';
 import { promises as fs } from 'fs';
 import type { AspectRatio } from '@/lib/types/projects';
 import type { CaptionMode, CaptionStyle } from '@/components/project/CaptionControls';
+
+// Helper to convert local file path to download URL
+function getDownloadUrl(filePath: string): string {
+  const filename = basename(filePath);
+  return `/api/exports/${filename}`;
+}
 
 interface ExportRequest {
   aspect_ratio?: AspectRatio;
@@ -34,7 +40,7 @@ export async function POST(
     const captionStyle = body.caption_style || 'clean';
     const exportAllFormats = body.export_all_formats || false;
 
-    // Fetch project with clips
+    // Fetch project with clips (including crop offsets for face-aware cropping)
     const { data: project, error: projectError } = await supabase
       .from('projects')
       .select(`
@@ -45,6 +51,8 @@ export async function POST(
           sort_order,
           trim_start_seconds,
           trim_end_seconds,
+          crop_offset_x,
+          crop_offset_y,
           atom:atoms(
             id,
             start_time_seconds,
@@ -73,7 +81,7 @@ export async function POST(
       return NextResponse.json({ error: 'No clips in project' }, { status: 400 });
     }
 
-    // Convert to ClipSegment format
+    // Convert to ClipSegment format (including face-aware crop offsets)
     const clipSegments = sortedClips.map((clip: any) => ({
       s3_key: clip.atom.video.s3_master_key,
       start_time: clip.atom.start_time_seconds,
@@ -81,6 +89,8 @@ export async function POST(
       trim_start: clip.trim_start_seconds,
       trim_end: clip.trim_end_seconds,
       transcript_excerpt: clip.atom.transcript_excerpt,
+      crop_offset_x: clip.crop_offset_x ?? 0,
+      crop_offset_y: clip.crop_offset_y ?? 0,
     }));
 
     // Create output directory
@@ -102,14 +112,25 @@ export async function POST(
         baseOutputPath
       );
 
-      // TODO: Upload to Supabase Storage and return download URLs
-      // For now, return local file paths
+      // Return download URLs for each format
       return NextResponse.json({
         success: true,
         exports: {
-          '16:9': outputs['16:9'],
-          '9:16': outputs['9:16'],
-          '1:1': outputs['1:1'],
+          '16:9': {
+            path: outputs['16:9'],
+            downloadUrl: getDownloadUrl(outputs['16:9']),
+            filename: basename(outputs['16:9']),
+          },
+          '9:16': {
+            path: outputs['9:16'],
+            downloadUrl: getDownloadUrl(outputs['9:16']),
+            filename: basename(outputs['9:16']),
+          },
+          '1:1': {
+            path: outputs['1:1'],
+            downloadUrl: getDownloadUrl(outputs['1:1']),
+            filename: basename(outputs['1:1']),
+          },
         },
         message: 'All formats exported successfully',
       });
@@ -126,11 +147,15 @@ export async function POST(
         outputPath,
       });
 
-      // TODO: Upload to Supabase Storage and return download URL
-      // For now, return local file path
+      // Return download URL
+      const filename = basename(outputPath);
       return NextResponse.json({
         success: true,
-        output: outputPath,
+        output: {
+          path: outputPath,
+          downloadUrl: getDownloadUrl(outputPath),
+          filename,
+        },
         message: 'Export completed successfully',
       });
     }

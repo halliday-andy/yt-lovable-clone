@@ -11,9 +11,53 @@ interface CaptionControlsProps {
   style: CaptionStyle;
   onModeChange: (mode: CaptionMode) => void;
   onStyleChange: (style: CaptionStyle) => void;
+  compact?: boolean;
 }
 
-export function CaptionControls({ mode, style, onModeChange, onStyleChange }: CaptionControlsProps) {
+export function CaptionControls({
+  mode,
+  style,
+  onModeChange,
+  onStyleChange,
+  compact = false,
+}: CaptionControlsProps) {
+  if (compact) {
+    return (
+      <div className="space-y-3">
+        {/* Caption Mode - Compact */}
+        <div className="space-y-2">
+          <Label className="text-xs text-zinc-400">Mode</Label>
+          <select
+            value={mode}
+            onChange={(e) => onModeChange(e.target.value as CaptionMode)}
+            className="w-full px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded text-white"
+          >
+            <option value="none">None</option>
+            <option value="preview">Preview Only</option>
+            <option value="burned">Burn Into Video</option>
+          </select>
+        </div>
+
+        {/* Caption Style - Compact (only show if captions enabled) */}
+        {mode !== 'none' && (
+          <div className="space-y-2">
+            <Label className="text-xs text-zinc-400">Style</Label>
+            <select
+              value={style}
+              onChange={(e) => onStyleChange(e.target.value as CaptionStyle)}
+              className="w-full px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded text-white"
+            >
+              <option value="clean">Clean (YouTube)</option>
+              <option value="bold">Bold (TikTok)</option>
+              <option value="minimal">Minimal</option>
+            </select>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Full mode
   return (
     <div className="space-y-6">
       {/* Caption Mode */}

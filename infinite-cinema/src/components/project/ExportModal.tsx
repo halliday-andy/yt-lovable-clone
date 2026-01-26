@@ -21,6 +21,12 @@ interface ExportModalProps {
 
 type ExportStatus = 'idle' | 'exporting' | 'success' | 'error';
 
+interface ExportedFile {
+  path: string;
+  downloadUrl: string;
+  filename: string;
+}
+
 export function ExportModal({
   isOpen,
   onClose,
@@ -34,7 +40,7 @@ export function ExportModal({
   const [exportAllFormats, setExportAllFormats] = useState(false);
   const [status, setStatus] = useState<ExportStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [exportedFiles, setExportedFiles] = useState<Record<string, string>>({});
+  const [exportedFiles, setExportedFiles] = useState<Record<string, ExportedFile>>({});
 
   const handleExport = async () => {
     setStatus('exporting');
@@ -128,16 +134,25 @@ export function ExportModal({
           )}
 
           {status === 'success' && (
-            <div className="space-y-2">
+            <div className="space-y-4">
               <div className="flex items-center gap-2 text-sm text-green-600">
                 <CheckCircle2 className="h-4 w-4" />
-                Export complete!
+                Export complete! Click to download:
               </div>
-              <div className="text-xs text-muted-foreground space-y-1">
-                {Object.entries(exportedFiles).map(([ratio, path]) => (
-                  <div key={ratio}>
-                    <span className="font-medium">{ratio}:</span> {path}
-                  </div>
+              <div className="space-y-2">
+                {Object.entries(exportedFiles).map(([ratio, file]) => (
+                  <a
+                    key={ratio}
+                    href={file.downloadUrl}
+                    download={file.filename}
+                    className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors"
+                  >
+                    <div>
+                      <span className="font-medium">{ratio}</span>
+                      <span className="text-sm text-muted-foreground ml-2">{file.filename}</span>
+                    </div>
+                    <Download className="h-4 w-4 text-primary" />
+                  </a>
                 ))}
               </div>
             </div>

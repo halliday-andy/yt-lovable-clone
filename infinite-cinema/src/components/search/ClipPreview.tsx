@@ -26,17 +26,9 @@ export function ClipPreview({ atom }: ClipPreviewProps) {
   const [hasError, setHasError] = useState(false);
   const { showToast } = useToast();
 
-  // Use the buffered preview endpoint - extracts just the clip segment from S3
-  // This is MUCH faster than loading the full 37-minute video
+  // Use the clip preview API which extracts just the clip segment from S3
+  // The preview includes +5s before and +10s after the atom timestamps
   const videoUrl = atom.id ? `/api/clips/preview/${atom.id}` : null;
-
-  useEffect(() => {
-    if (videoRef.current) {
-      // The preview is already trimmed - start at the buffer point (5s in)
-      // This shows the actual atom start, with 5s before available for scrubbing back
-      videoRef.current.currentTime = CLIP_BUFFER.BEFORE_SECONDS;
-    }
-  }, [atom.id]);
 
   const handleLoadStart = () => {
     setIsLoading(true);

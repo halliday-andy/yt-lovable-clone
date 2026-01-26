@@ -23,6 +23,8 @@ interface ClipSegment {
   trim_start?: number;
   trim_end?: number;
   transcript_excerpt?: string;
+  crop_offset_x?: number;  // Face-aware crop offset (-100 to 100)
+  crop_offset_y?: number;  // Face-aware crop offset (-100 to 100)
 }
 
 interface ExportOptions {
@@ -31,6 +33,8 @@ interface ExportOptions {
   captionMode: CaptionMode;
   captionStyle: CaptionStyle;
   outputPath: string;
+  defaultCropOffsetX?: number;  // Default offset if clip doesn't have one
+  defaultCropOffsetY?: number;
 }
 
 /**
@@ -99,18 +103,39 @@ async function extractClipSegment(
 
 /**
  * Get FFmpeg filter for aspect ratio conversion
+ * @param aspectRatio Target aspect ratio
+ * @param cropOffsetX Horizontal crop offset (-100 to 100) for face-aware cropping
+ * @param cropOffsetY Vertical crop offset (-100 to 100) for face-aware cropping
  */
-function getAspectRatioFilter(aspectRatio: AspectRatio): string {
+function getAspectRatioFilter(
+  aspectRatio: AspectRatio,
+  cropOffsetX: number = 0,
+  cropOffsetY: number = 0
+): string {
+  // Convert offset percentage to position adjustment
+  // offset -100 = far left/top, 0 = center, +100 = far right/bottom
+  const offsetFactorX = cropOffsetX / 100;
+  const offsetFactorY = cropOffsetY / 100;
+
   switch (aspectRatio) {
     case '9:16':
-      // Vertical: crop center to 9:16
-      return 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920';
+      // Vertical: crop to 9:16 with face-aware horizontal offset
+      // Scale to fit height, then crop width with offset
+      // X position: center + offset adjustment
+      // (iw-ow)/2 is center, we shift by offsetFactorX * (iw-ow)/2
+      const xExpr916 = `(iw-ow)/2*(1+${offsetFactorX})`;
+      return `scale=-1:1920,crop=1080:1920:${xExpr916}:0`;
+
     case '1:1':
-      // Square: crop center to 1:1
-      return 'scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080';
+      // Square: crop to 1:1 with face-aware offset
+      // X position adjusted horizontally
+      const xExpr11 = `(iw-ow)/2*(1+${offsetFactorX})`;
+      const yExpr11 = `(ih-oh)/2*(1+${offsetFactorY})`;
+      return `scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080:${xExpr11}:${yExpr11}`;
+
     case '16:9':
     default:
-      // Landscape: maintain 16:9
+      // Landscape: maintain 16:9 (no crop needed, just scale/pad)
       return 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2';
   }
 }
@@ -171,6 +196,13 @@ async function generateSRTFile(clips: ClipSegment[], outputPath: string): Promis
 
 /**
  * Concatenate multiple video clips into a single output
+ * @param clipPaths Array of paths to clip files
+ * @param outputPath Output file path
+ * @param aspectRatio Target aspect ratio
+ * @param captionMode Caption mode
+ * @param captionStyle Caption style
+ * @param srtPath Path to SRT file (if captions enabled)
+ * @param cropOffsets Per-clip crop offsets for face-aware cropping
  */
 async function concatenateClips(
   clipPaths: string[],
@@ -178,16 +210,19 @@ async function concatenateClips(
   aspectRatio: AspectRatio,
   captionMode: CaptionMode,
   captionStyle: CaptionStyle,
-  srtPath?: string
+  srtPath?: string,
+  cropOffsets?: Array<{ x: number; y: number }>
 ): Promise<void> {
   return new Promise((resolve, reject) => {
-    // Build filter complex for aspect ratio and captions
-    const aspectFilter = getAspectRatioFilter(aspectRatio);
     let filterComplex = '';
 
-    // Apply aspect ratio to each clip and concatenate
+    // Apply aspect ratio to each clip with individual crop offsets
     const filterParts: string[] = [];
     clipPaths.forEach((_, i) => {
+      // Get crop offset for this clip (default to center if not specified)
+      const offset = cropOffsets?.[i] || { x: 0, y: 0 };
+      const aspectFilter = getAspectRatioFilter(aspectRatio, offset.x, offset.y);
+
       filterParts.push(`[${i}:v]${aspectFilter}[v${i}]`);
       filterParts.push(`[${i}:a]anull[a${i}]`);
     });
@@ -303,7 +338,13 @@ export async function exportProject(options: ExportOptions): Promise<void> {
       await generateSRTFile(clips, srtPath);
     }
 
-    // Step 3: Concatenate all clips with aspect ratio and captions
+    // Step 3: Collect crop offsets for each clip
+    const cropOffsets = clips.map((clip) => ({
+      x: clip.crop_offset_x ?? options.defaultCropOffsetX ?? 0,
+      y: clip.crop_offset_y ?? options.defaultCropOffsetY ?? 0,
+    }));
+
+    // Step 4: Concatenate all clips with aspect ratio, captions, and face-aware cropping
     console.log('[Export] Concatenating clips...');
     await concatenateClips(
       processedClipPaths,
@@ -311,7 +352,8 @@ export async function exportProject(options: ExportOptions): Promise<void> {
       aspectRatio,
       captionMode,
       captionStyle,
-      srtPath
+      srtPath,
+      cropOffsets
     );
 
     console.log('[Export] Export complete:', outputPath);

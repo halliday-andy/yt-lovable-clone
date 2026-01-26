@@ -144,8 +144,16 @@ async function processVideoJob(job: Job<VideoProcessingJobData>): Promise<void> 
       .eq('video_id', videoId);
 
     console.log(`\n🔬 Atomizing ${segmentationResult.blocks.length} narrative blocks...`);
-    await atomizeVideo(videoId, userId, masterPath, tempDir, supabase);
-    console.log(`✅ Atomization complete`);
+    const atomizationResult = await atomizeVideo(videoId, userId, masterPath, tempDir, supabase);
+    console.log(`✅ Atomization complete: ${atomizationResult.totalAtoms} atoms`);
+
+    // Log quality report
+    if (!atomizationResult.qualityReport.passed) {
+      console.warn(`⚠️  Atomization quality check: ${atomizationResult.qualityReport.issues.length} issues found`);
+      atomizationResult.qualityReport.issues.forEach(issue => {
+        console.warn(`   [${issue.severity.toUpperCase()}] ${issue.message}`);
+      });
+    }
 
     // Step 6: Safety audit
     await job.updateProgress(70);

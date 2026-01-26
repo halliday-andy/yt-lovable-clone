@@ -37,6 +37,159 @@ export interface AtomizationResult {
   atoms: Atom[];
 }
 
+export interface AtomizationQualityReport {
+  videoId: string;
+  totalBlocks: number;
+  totalAtoms: number;
+  atomsPerMinute: number;
+  qualityScore: number; // 0-1, 1 is perfect
+  issues: AtomizationIssue[];
+  passed: boolean;
+}
+
+export interface AtomizationIssue {
+  type: 'TIMESTAMP_OUT_OF_RANGE' | 'LOW_ATOM_COUNT' | 'HIGH_ATOM_COUNT' | 'TRANSCRIPT_MISMATCH' | 'EMPTY_BLOCK';
+  severity: 'warning' | 'error';
+  blockTitle?: string;
+  message: string;
+}
+
+// Quality thresholds
+const QUALITY_THRESHOLDS = {
+  MIN_ATOMS_PER_MINUTE: 0.5, // At least 1 atom per 2 minutes
+  MAX_ATOMS_PER_MINUTE: 5,   // No more than 5 atoms per minute (suspicious)
+  MIN_QUALITY_SCORE: 0.7,    // Below this, flag as potential issue
+  MAX_TIMESTAMP_ISSUES_PERCENT: 10, // More than 10% timestamp issues = fail
+};
+
+/**
+ * Validate atom transcript excerpt against actual transcript
+ * Returns true if the excerpt can be found near the expected timestamp
+ */
+function validateTranscriptAlignment(
+  atom: Atom,
+  absoluteStartTime: number,
+  transcriptSegments: Array<{ text: string; start: number; end: number }>,
+  toleranceSeconds: number = 30
+): boolean {
+  if (!atom.transcript_excerpt || atom.transcript_excerpt.length < 10) {
+    return true; // Skip validation for short/missing excerpts
+  }
+
+  // Get first few significant words from excerpt
+  const excerptWords = atom.transcript_excerpt
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .split(/\s+/)
+    .filter(w => w.length > 3)
+    .slice(0, 3);
+
+  if (excerptWords.length === 0) {
+    return true; // Can't validate
+  }
+
+  // Look for these words in transcript segments near the expected timestamp
+  const nearbySegments = transcriptSegments.filter(
+    seg => seg.start >= absoluteStartTime - toleranceSeconds &&
+           seg.start <= absoluteStartTime + toleranceSeconds
+  );
+
+  for (const seg of nearbySegments) {
+    const segText = seg.text.toLowerCase();
+    const matchCount = excerptWords.filter(w => segText.includes(w)).length;
+    if (matchCount >= Math.min(2, excerptWords.length)) {
+      return true; // Found a reasonable match
+    }
+  }
+
+  return false; // No match found
+}
+
+/**
+ * Calculate quality metrics for a block's atomization
+ */
+function calculateBlockQuality(
+  block: NarrativeBlock,
+  atoms: Atom[],
+  originalCount: number,
+  transcriptSegments: Array<{ text: string; start: number; end: number }>
+): { score: number; issues: AtomizationIssue[] } {
+  const issues: AtomizationIssue[] = [];
+  let score = 1.0;
+
+  const clipDuration = block.end_time - block.start_time;
+  const durationMinutes = clipDuration / 60;
+
+  // Check 1: Timestamp rejection rate
+  const rejectedCount = originalCount - atoms.length;
+  const rejectionRate = originalCount > 0 ? rejectedCount / originalCount : 0;
+
+  if (rejectionRate > QUALITY_THRESHOLDS.MAX_TIMESTAMP_ISSUES_PERCENT / 100) {
+    issues.push({
+      type: 'TIMESTAMP_OUT_OF_RANGE',
+      severity: rejectionRate > 0.25 ? 'error' : 'warning',
+      blockTitle: block.title,
+      message: `${Math.round(rejectionRate * 100)}% of atoms rejected due to invalid timestamps`,
+    });
+    score -= rejectionRate * 0.5;
+  }
+
+  // Check 2: Atom density
+  const atomsPerMinute = atoms.length / durationMinutes;
+
+  if (atomsPerMinute < QUALITY_THRESHOLDS.MIN_ATOMS_PER_MINUTE && atoms.length === 0) {
+    issues.push({
+      type: 'EMPTY_BLOCK',
+      severity: 'warning',
+      blockTitle: block.title,
+      message: `No atoms extracted from ${durationMinutes.toFixed(1)} minute block`,
+    });
+    score -= 0.2;
+  } else if (atomsPerMinute < QUALITY_THRESHOLDS.MIN_ATOMS_PER_MINUTE) {
+    issues.push({
+      type: 'LOW_ATOM_COUNT',
+      severity: 'warning',
+      blockTitle: block.title,
+      message: `Only ${atoms.length} atoms for ${durationMinutes.toFixed(1)} minutes (${atomsPerMinute.toFixed(1)}/min)`,
+    });
+    score -= 0.1;
+  } else if (atomsPerMinute > QUALITY_THRESHOLDS.MAX_ATOMS_PER_MINUTE) {
+    issues.push({
+      type: 'HIGH_ATOM_COUNT',
+      severity: 'warning',
+      blockTitle: block.title,
+      message: `Unusually high: ${atoms.length} atoms for ${durationMinutes.toFixed(1)} minutes (${atomsPerMinute.toFixed(1)}/min)`,
+    });
+    score -= 0.1;
+  }
+
+  // Check 3: Transcript alignment (spot check first and last atom)
+  const atomsToCheck = [atoms[0], atoms[atoms.length - 1]].filter(Boolean);
+  let misalignedCount = 0;
+
+  for (const atom of atomsToCheck) {
+    const absoluteStart = block.start_time + atom.start_time;
+    if (!validateTranscriptAlignment(atom, absoluteStart, transcriptSegments)) {
+      misalignedCount++;
+    }
+  }
+
+  if (misalignedCount > 0 && atomsToCheck.length > 0) {
+    const misalignRate = misalignedCount / atomsToCheck.length;
+    if (misalignRate >= 0.5) {
+      issues.push({
+        type: 'TRANSCRIPT_MISMATCH',
+        severity: 'warning',
+        blockTitle: block.title,
+        message: `Transcript excerpts don't match expected timestamps - possible alignment issue`,
+      });
+      score -= 0.3;
+    }
+  }
+
+  return { score: Math.max(0, score), issues };
+}
+
 /**
  * Get entities for a user to include in atomization context
  * @param userId User UUID
@@ -121,27 +274,28 @@ async function getTranscriptExcerpt(videoId: string, startTime: number, endTime:
  */
 function getAtomizationPrompt(
   blockText: string,
-  startTime: number,
-  endTime: number,
+  clipDuration: number,
   resolvedEntities: string,
   blockTitle: string,
   blockDescription: string
 ): string {
   return `SYSTEM: You are a Behavioral Psychologist AND a Cinematographer analyzing video content.
 
-TASK: Extract searchable "Atoms" from this video segment. An Atom is a specific,
+TASK: Extract searchable "Atoms" from this video clip. An Atom is a specific,
 meaningful moment that someone might want to find later.
 
-CONTEXT (Transcript excerpt):
+CONTEXT (Transcript for this clip):
 ${blockText}
 
-VIDEO SEGMENT: ${startTime} to ${endTime} seconds (in the full video)
+CLIP DURATION: ${clipDuration.toFixed(1)} seconds (0:00 to ${Math.floor(clipDuration / 60)}:${String(Math.floor(clipDuration % 60)).padStart(2, '0')})
 ENTITIES INVOLVED: ${resolvedEntities}
-NARRATIVE BLOCK: ${blockTitle} - ${blockDescription}
+NARRATIVE CONTEXT: ${blockTitle} - ${blockDescription}
 
-IMPORTANT: You are analyzing an EXTRACTED video clip that starts at 0:00.
-Return timestamps RELATIVE to this clip (0-based), NOT absolute timestamps from the full video.
-Example: If the moment happens 5 seconds into THIS clip, return 5.0 (not ${startTime + 5}).
+CRITICAL TIMESTAMP RULES:
+- This clip starts at 0:00 and ends at ${clipDuration.toFixed(1)} seconds
+- ALL timestamps MUST be between 0 and ${clipDuration.toFixed(1)}
+- Return timestamps based on when moments occur IN THIS CLIP
+- Example: If something happens 30 seconds into the clip, return 30.0
 
 YOUR ANALYSIS MUST INCLUDE:
 
@@ -202,13 +356,18 @@ GUIDELINES:
   - "mixed": conflicting emotions, bittersweet moments, ambivalence`;
 }
 
+interface BlockAtomizationResult {
+  atoms: Atom[];
+  originalCount: number; // Before validation filtering
+}
+
 /**
  * Atomize a single narrative block
  * @param videoId Video UUID
  * @param userId User UUID
  * @param block Narrative block to atomize
  * @param resolvedEntities Known entities for context
- * @returns Atomization result
+ * @returns Atomization result with original count for quality tracking
  */
 async function atomizeBlock(
   videoId: string,
@@ -217,23 +376,25 @@ async function atomizeBlock(
   block: NarrativeBlock,
   resolvedEntities: Array<{ name: string; uuid: string; type: string }>,
   supabase: SupabaseClient
-): Promise<AtomizationResult> {
+): Promise<BlockAtomizationResult> {
   // Get transcript excerpt for this block
   const blockText = await getTranscriptExcerpt(videoId, block.start_time, block.end_time, supabase);
 
   if (!blockText) {
     console.warn(`No transcript found for block ${block.title}`);
-    return { atoms: [] };
+    return { atoms: [], originalCount: 0 };
   }
 
   // Format entities for prompt
   const entitiesString = resolvedEntities.map((e) => `${e.name} (${e.type}, UUID: ${e.uuid})`).join(', ');
 
-  // Generate prompt
+  // Calculate clip duration - this is all Gemini needs to know about timing
+  const clipDuration = block.end_time - block.start_time;
+
+  // Generate prompt - only tell Gemini about the clip duration, not absolute times
   const prompt = getAtomizationPrompt(
     blockText,
-    block.start_time,
-    block.end_time,
+    clipDuration,
     entitiesString,
     block.title,
     block.description
@@ -242,7 +403,25 @@ async function atomizeBlock(
   // Upload block video to Gemini and analyze with HIGH thinking level
   const result = await analyzeVideoWithHighThinking<AtomizationResult>(blockVideoPath, prompt);
 
-  return result;
+  const originalCount = result.atoms.length;
+
+  // Validate and filter atoms - reject any with timestamps outside the clip duration
+  const validAtoms = result.atoms.filter((atom) => {
+    const isValid = atom.start_time >= 0 &&
+                    atom.end_time <= clipDuration + 1 && // +1s tolerance for rounding
+                    atom.start_time < atom.end_time;
+
+    if (!isValid) {
+      console.warn(`[Atomization] Rejecting invalid atom "${atom.action}" - timestamps ${atom.start_time}-${atom.end_time} outside clip duration ${clipDuration}s`);
+    }
+    return isValid;
+  });
+
+  if (validAtoms.length < originalCount) {
+    console.warn(`[Atomization] Filtered out ${originalCount - validAtoms.length} atoms with invalid timestamps`);
+  }
+
+  return { atoms: validAtoms, originalCount };
 }
 
 /**
@@ -251,7 +430,7 @@ async function atomizeBlock(
  * @param userId User UUID
  * @param masterPath Path to the master video file
  * @param tempDir Temporary directory for block extraction
- * @returns Total count of atoms created
+ * @returns Object with total atoms created and quality report
  */
 export async function atomizeVideo(
   videoId: string,
@@ -259,7 +438,7 @@ export async function atomizeVideo(
   masterPath: string,
   tempDir: string,
   supabase: SupabaseClient
-): Promise<number> {
+): Promise<{ totalAtoms: number; qualityReport: AtomizationQualityReport }> {
 
   // Update status
   await supabase
@@ -269,6 +448,10 @@ export async function atomizeVideo(
       status_message: 'Extracting searchable atoms with deep analysis...',
     })
     .eq('id', videoId);
+
+  // Quality tracking
+  const allIssues: AtomizationIssue[] = [];
+  let totalVideoDuration = 0;
 
   try {
     // Get narrative blocks
@@ -281,13 +464,24 @@ export async function atomizeVideo(
     // Get resolved entities
     const resolvedEntities = await getResolvedEntities(userId, supabase);
 
+    // Get transcript segments for quality validation
+    const { data: transcriptData } = await supabase
+      .from('transcripts')
+      .select('segments')
+      .eq('video_id', videoId)
+      .single();
+
+    const transcriptSegments = (transcriptData?.segments || []) as Array<{ text: string; start: number; end: number }>;
+
     console.log(`[Atomization ${videoId}] Processing ${blocks.length} blocks`);
 
     let totalAtoms = 0;
+    let totalQualityScore = 0;
 
     // Process each block
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i];
+      totalVideoDuration += block.end_time - block.start_time;
 
       console.log(`[Atomization ${videoId}] Block ${i + 1}/${blocks.length}: ${block.title}`);
 
@@ -298,20 +492,25 @@ export async function atomizeVideo(
       // Atomize block with video
       const result = await atomizeBlock(videoId, userId, blockVideoPath, block, resolvedEntities, supabase);
 
+      // Calculate quality for this block
+      const blockQuality = calculateBlockQuality(block, result.atoms, result.originalCount, transcriptSegments);
+      totalQualityScore += blockQuality.score;
+      allIssues.push(...blockQuality.issues);
+
+      // Get block ID from database
+      const { data: blockData } = await supabase
+        .from('narrative_blocks')
+        .select('id')
+        .eq('video_id', videoId)
+        .gte('start_time_seconds', block.start_time)
+        .lte('start_time_seconds', block.start_time + 0.1)
+        .single();
+
       // Store atoms in database
       for (const atom of result.atoms) {
         // Find entity UUIDs if mentioned
         const subjectEntity = resolvedEntities.find((e) => e.name === atom.subject_entity);
         const objectEntity = atom.object ? resolvedEntities.find((e) => e.name === atom.object) : null;
-
-        // Get block ID from database
-        const { data: blockData } = await supabase
-          .from('narrative_blocks')
-          .select('id')
-          .eq('video_id', videoId)
-          .gte('start_time_seconds', block.start_time)
-          .lte('start_time_seconds', block.start_time + 0.1)
-          .single();
 
         // CRITICAL: Gemini returns timestamps relative to the extracted block (0-based)
         // We must add the block's start_time to get absolute timestamps for the full video
@@ -360,17 +559,49 @@ export async function atomizeVideo(
         .eq('id', videoId);
     }
 
-    console.log(`[Atomization ${videoId}] Created ${totalAtoms} atoms`);
+    // Calculate final quality report
+    const avgQualityScore = blocks.length > 0 ? totalQualityScore / blocks.length : 0;
+    const atomsPerMinute = totalVideoDuration > 0 ? totalAtoms / (totalVideoDuration / 60) : 0;
+    const hasErrors = allIssues.some(i => i.severity === 'error');
 
-    // Update status - ready for embedding generation
+    const qualityReport: AtomizationQualityReport = {
+      videoId,
+      totalBlocks: blocks.length,
+      totalAtoms,
+      atomsPerMinute,
+      qualityScore: avgQualityScore,
+      issues: allIssues,
+      passed: avgQualityScore >= QUALITY_THRESHOLDS.MIN_QUALITY_SCORE && !hasErrors,
+    };
+
+    // Log quality report
+    console.log(`[Atomization ${videoId}] Quality Report:`);
+    console.log(`  - Total atoms: ${totalAtoms}`);
+    console.log(`  - Atoms/minute: ${atomsPerMinute.toFixed(2)}`);
+    console.log(`  - Quality score: ${(avgQualityScore * 100).toFixed(1)}%`);
+    console.log(`  - Issues: ${allIssues.length} (${allIssues.filter(i => i.severity === 'error').length} errors, ${allIssues.filter(i => i.severity === 'warning').length} warnings)`);
+    console.log(`  - Status: ${qualityReport.passed ? 'PASSED' : 'NEEDS REVIEW'}`);
+
+    if (allIssues.length > 0) {
+      console.log(`  - Issue details:`);
+      allIssues.forEach(issue => {
+        console.log(`    [${issue.severity.toUpperCase()}] ${issue.blockTitle || 'Video'}: ${issue.message}`);
+      });
+    }
+
+    // Update status with quality info
+    const statusMessage = qualityReport.passed
+      ? `Atomization complete! ${totalAtoms} atoms extracted (${atomsPerMinute.toFixed(1)}/min), generating embeddings...`
+      : `Atomization complete with warnings: ${totalAtoms} atoms extracted. Quality score: ${(avgQualityScore * 100).toFixed(0)}%. Check logs for details.`;
+
     await supabase
       .from('videos')
       .update({
-        status_message: `Atomization complete! ${totalAtoms} atoms extracted, generating embeddings...`,
+        status_message: statusMessage,
       })
       .eq('id', videoId);
 
-    return totalAtoms;
+    return { totalAtoms, qualityReport };
   } catch (error) {
     // Update status to error
     await supabase

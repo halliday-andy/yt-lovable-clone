@@ -113,10 +113,10 @@ export async function runProcessingPipeline(videoId: string, userId: string): Pr
     try {
       // TODO (Task 3): This pipeline.ts is deprecated - use video-processing-worker.ts instead
       // For now, pass empty strings as placeholders (atomization will fail gracefully)
-      const atomsCount = await atomizeVideo(videoId, userId, '', '/tmp', supabase);
+      const atomizationResult = await atomizeVideo(videoId, userId, '', '/tmp', supabase);
       result.steps.atomization = true;
-      result.atomsCreated = atomsCount;
-      console.log(`✅ Atomization complete: ${atomsCount} atoms extracted\n`);
+      result.atomsCreated = atomizationResult.totalAtoms;
+      console.log(`✅ Atomization complete: ${atomizationResult.totalAtoms} atoms extracted\n`);
     } catch (error) {
       console.error(`❌ Atomization failed:`, error);
       throw new Error(`Atomization failed: ${error instanceof Error ? error.message : 'Unknown error'}`);

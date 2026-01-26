@@ -1,5 +1,10 @@
 # Infinite Cinema - Project Intelligence
 
+## Credentials
+**Supabase Admin Panel Login:**
+- Email: brian.maucere+test1@gmail.com
+- Password: testtest
+
 ## 🚨 CRITICAL: USER PREFERENCE
 **Brian prefers direct action over instructions. DO NOT ask the user to run commands in terminal/PowerShell/CMD. Use the Bash tool directly to execute commands yourself. This applies to:**
 - Running diagnostic scripts
@@ -86,6 +91,14 @@ upload_batches    - Bulk upload tracking
 - Assigns `safety_score` (0.0-1.0) for monetization guidance
 - Sets `copyright_flag` and `brand_flag` with reasons
 
+### Atomization Quality Validation (Added P8)
+- **Timestamp Validation**: Rejects atoms with timestamps outside clip duration
+- **Transcript Alignment**: Spot-checks that atom excerpts match transcript at expected times
+- **Block Coverage**: Flags empty blocks or unusual atom density (<0.5 or >5 atoms/min)
+- **Quality Score**: 0-1 score per video, threshold 70% to pass
+- **Prompt Improvement**: Only tells Gemini clip duration (not absolute times) to prevent confusion
+- Console logs quality report during processing for bulk upload monitoring
+
 ### User Corrections
 - Users can verify/correct AI-generated atom data
 - Simple field update approach (no audit log)
@@ -111,16 +124,18 @@ upload_batches    - Bulk upload tracking
 **Master Storage**: S3 Glacier Instant Retrieval (cold storage, rarely accessed)
 **Proxy Generation**: NOT IMPLEMENTED - `supabase_proxy_path` is null
 
-### Clip Preview Strategy (NEW - 2026-01-24)
-**YouTube Embed with Timestamps** (Preferred):
-- Search results use YouTube iframe embed with `&t={seconds}` parameter
-- Instant loading, leverages YouTube's CDN
-- Perfect timestamp alignment (ElevenLabs timestamps are single source of truth)
-- Example: `https://www.youtube.com/embed/9ccGMdchdkE?start=119&autoplay=1`
+### Clip Preview Strategy (Updated 2026-01-26)
+**S3 Clip Extraction** (Primary - Used by Search):
+- `/api/clips/preview/[atomId]` extracts clip segment from S3 master
+- FFmpeg extracts exact timestamps +5s before, +10s after for buffer
+- Clip is cached locally in `tmp/previews/` for subsequent requests
+- Returns standalone MP4 file (not streaming from full video)
 
-**S3 Streaming**:
-- `/api/videos/[id]/proxy` endpoint streams masters directly from S3
-- Clips include +5s before / +10s after buffer for editing flexibility
+**Full Video Proxy** (For editor/timeline):
+- `/api/videos/[id]/proxy` streams full master from S3
+- Use `#t={seconds}` fragment for seeking (browser hint only)
+
+**Important**: Do NOT use YouTube embeds for clip previews - they can't guarantee frame-accurate seeking
 
 ### Clip Editing Workflow
 1. **Preview**: S3 streaming with buffer (+5s before, +10s after)
@@ -209,35 +224,39 @@ infinite-cinema/
 
 ## Implementation Phases
 
-### Phase 1: Foundation (Current)
-- [ ] Project setup (Next.js 14, Supabase)
-- [ ] Database schema implementation
-- [ ] Authentication system
-- [ ] Basic dashboard UI
-- [ ] Single/bulk video upload with metadata
-- [ ] Entity management (Cast List)
+### Phase 1-7: Foundation through Search ✅
+- [x] Project setup (Next.js 14, Supabase)
+- [x] Database schema implementation
+- [x] Authentication system
+- [x] Basic dashboard UI
+- [x] Single/bulk video upload with metadata
+- [x] Entity management (Cast List)
+- [x] ElevenLabs Scribe integration
+- [x] Gemini 3 Pro Preview integration
+- [x] Atom extraction and storage
+- [x] Vector similarity search
+- [x] Natural language query processing
+- [x] Search results UI
 
-### Phase 2: Processing Pipeline
-- [ ] Proxy generation (FFmpeg)
-- [ ] ElevenLabs Scribe integration
-- [ ] Gemini 3 Pro Preview integration
-- [ ] Atom extraction and storage
+### Phase 8: Multi-Clip Project Editor ✅ (Completed 2026-01-26)
+- [x] Project creation and management
+- [x] Clip saving from search results
+- [x] Timeline editor with drag-and-drop reordering
+- [x] Visual timeline component (horizontal layout)
+- [x] Aspect ratio preview (16:9, 9:16, 1:1) with CSS cropping
+- [x] Caption controls (font, size, position)
+- [x] S3 clip preview extraction with buffering
+- [x] **Critical Fix**: Atomization timestamp validation
+- [x] **Critical Fix**: Gemini prompt improvement to prevent timestamp confusion
+- [x] **Quality System**: Atomization quality validation with scoring
 
-### Phase 3: Search & Discovery
-- [ ] Vector similarity search
-- [ ] Natural language query processing
-- [ ] Search results UI
-
-### Phase 4: Export & Polish
-- [ ] Ghost Editor with clip trim handles
-- [ ] Clip extraction (conform from masters)
-- [ ] Caption burn-in on export (uses transcript)
-- [ ] 9:16 / 1:1 aspect ratio preview and export
-- [ ] Download interface
-- [ ] Admin panel (God Mode)
-- [ ] Feature request system (user voting)
-- [ ] Processing time estimates
-- [ ] UI polish
+### Phase 9: Video Editor Rebuild (Next)
+- [ ] Professional timeline interface (Clipchamp/DaVinci style)
+- [ ] Visual clip blocks proportional to duration
+- [ ] Trim handles for fine-tuning
+- [ ] Playhead with scrubbing
+- [ ] Multi-track support
+- [ ] Proper export pipeline with FFmpeg
 
 ## Ghost Editor Buffer Concept
 
