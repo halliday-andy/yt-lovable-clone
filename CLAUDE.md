@@ -250,13 +250,111 @@ infinite-cinema/
 - [x] **Critical Fix**: Gemini prompt improvement to prevent timestamp confusion
 - [x] **Quality System**: Atomization quality validation with scoring
 
-### Phase 9: Video Editor Rebuild (Next)
-- [ ] Professional timeline interface (Clipchamp/DaVinci style)
-- [ ] Visual clip blocks proportional to duration
-- [ ] Trim handles for fine-tuning
-- [ ] Playhead with scrubbing
-- [ ] Multi-track support
-- [ ] Proper export pipeline with FFmpeg
+### Phase 9: Professional Video Editor (Next)
+
+**Goal**: Build a professional, Clipchamp/DaVinci-style video editor with intelligent automation.
+
+#### Core Editor Features
+- [ ] Professional timeline interface
+  - Visual clip blocks proportional to duration
+  - Trim handles at clip edges for fine-tuning
+  - Playhead with click-to-seek and scrubbing
+  - Zoom in/out on timeline
+  - Snap-to-edge behavior
+- [ ] Multi-track support (video + audio tracks)
+- [ ] Keyboard shortcuts (J/K/L for playback, I/O for in/out points)
+
+#### Face Tracking Integration (CRITICAL - FILE EXISTS BUT UNUSED)
+- [ ] Enable `src/lib/processing/face-tracking.ts` - currently written but never called
+- [ ] Call `analyzeVideoForFaces()` when clip is saved or added to project
+- [ ] Store `crop_offset_x` and `crop_offset_y` in saved_clips table
+- [ ] Pass offsets to FFmpeg crop filter on export
+- [ ] Add manual crop offset override in editor UI
+
+**Current State**: Face tracking module is complete (`face-tracking.ts`) and video-export.ts already supports crop offsets, but nothing connects them. The `analyzeVideoForFaces()` function needs to be called somewhere in the clip save flow.
+
+#### Caption System Enhancements
+- [ ] Word-level captions using ElevenLabs transcript word data
+- [ ] Caption preview in editor (real-time burn-in preview)
+- [ ] Multiple caption styles: TikTok bold, YouTube clean, minimal
+- [ ] Font customization (family, size, color, position)
+- [ ] Per-word timing from transcript `words` array
+
+**Transcript Word Data**: ElevenLabs provides word-level timestamps in `transcripts.speaker_segments[].words[]`:
+```typescript
+interface TranscriptWord {
+  text: string;
+  start: number;  // seconds
+  end: number;    // seconds
+  speaker_id?: string;
+}
+```
+
+#### Export Pipeline
+- [ ] FFmpeg export with:
+  - Face-aware aspect ratio conversion (9:16, 1:1, 16:9)
+  - Caption burn-in (uses SRT or ASS format)
+  - Quality presets (high/medium/low)
+  - Progress tracking
+- [ ] Export queue with background processing
+- [ ] Download manager for completed exports
+
+#### Ghost Editor Improvements
+- [ ] Visual indicator showing AI-detected bounds vs buffered range
+- [ ] Waveform visualization for audio
+- [ ] Frame-accurate scrubbing (thumbnail strip)
+
+#### Existing Code to Leverage
+| File | Purpose | Status |
+|------|---------|--------|
+| `src/lib/processing/face-tracking.ts` | Face detection + crop calculation | Written, UNUSED |
+| `src/lib/processing/video-export.ts` | FFmpeg export with crop offsets | Working, needs face data |
+| `src/lib/utils/transcript-words.ts` | Word-level caption utilities | May need creation |
+| `src/components/project/CaptionControls.tsx` | Caption UI | Basic, needs enhancement |
+
+## Phase 9 Implementation Notes
+
+### Face Tracking Gap Analysis
+The face tracking system is **built but disconnected**:
+
+1. **Module exists**: `src/lib/processing/face-tracking.ts`
+   - `analyzeVideoForFaces(videoPath, targetAspect)` → Returns `FaceTrackingResult`
+   - `getFaceAwareCropFilter(aspectRatio, offsetX, offsetY)` → Returns FFmpeg filter string
+
+2. **Export supports it**: `src/lib/processing/video-export.ts`
+   - `ClipSegment` interface has `crop_offset_x` and `crop_offset_y` fields
+   - `getAspectRatioFilter()` uses offsets in FFmpeg crop expression
+   - `concatenateClips()` passes per-clip offsets
+
+3. **Missing connection**: Nothing calls `analyzeVideoForFaces()` to populate the offsets
+   - When a clip is saved, face analysis should run
+   - Results should be stored in database (saved_clips or atoms table)
+   - Export should read and apply these offsets
+
+**Fix Priority**: Call `analyzeVideoForFaces()` in the clip save API (`/api/clips/POST`) or as a post-save background job.
+
+### Word-Level Caption Implementation
+ElevenLabs transcript structure for word timing:
+```typescript
+// From transcripts.speaker_segments JSON
+{
+  "segments": [
+    {
+      "speaker_id": "speaker_1",
+      "start": 0.0,
+      "end": 5.2,
+      "text": "Hello everyone welcome to the show",
+      "words": [
+        { "text": "Hello", "start": 0.0, "end": 0.4 },
+        { "text": "everyone", "start": 0.5, "end": 1.1 },
+        // ... etc
+      ]
+    }
+  ]
+}
+```
+
+Use this for TikTok-style word-by-word highlighting in exports.
 
 ## Ghost Editor Buffer Concept
 
