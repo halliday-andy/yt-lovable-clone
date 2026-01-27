@@ -7,6 +7,7 @@ export interface TranscriptWord {
   text: string;
   start: number;
   end: number;
+  type?: string;  // 'word' or 'spacing'
   speaker_id?: string;
 }
 
@@ -15,7 +16,7 @@ export interface TranscriptWord {
  * @param transcriptJson Raw transcript data from videos.transcript_json
  * @param startTime Start time in seconds
  * @param endTime End time in seconds
- * @returns Array of words within the time range
+ * @returns Array of words within the time range (excludes spacing)
  */
 export function getWordsInTimeRange(
   transcriptJson: { words?: TranscriptWord[] } | null,
@@ -25,7 +26,10 @@ export function getWordsInTimeRange(
   if (!transcriptJson?.words) return [];
 
   return transcriptJson.words.filter(
-    (word) => word.start >= startTime && word.end <= endTime
+    (word) =>
+      word.type !== 'spacing' &&  // Exclude spacing entries
+      word.start >= startTime &&
+      word.end <= endTime
   );
 }
 
@@ -50,7 +54,7 @@ export function getCurrentWords(
 /**
  * Group words into caption chunks of roughly N words
  * This creates more natural caption display (3-5 words at a time)
- * @param words Array of transcript words
+ * @param words Array of transcript words (should already exclude spacing)
  * @param wordsPerChunk Target words per chunk
  * @returns Array of caption chunks with combined timing
  */
@@ -58,13 +62,15 @@ export function groupWordsIntoChunks(
   words: TranscriptWord[],
   wordsPerChunk: number = 4
 ): Array<{ text: string; start: number; end: number }> {
+  // Filter out any spacing that might have slipped through
+  const actualWords = words.filter((w) => w.type !== 'spacing' && w.text.trim());
   const chunks: Array<{ text: string; start: number; end: number }> = [];
 
-  for (let i = 0; i < words.length; i += wordsPerChunk) {
-    const chunkWords = words.slice(i, i + wordsPerChunk);
+  for (let i = 0; i < actualWords.length; i += wordsPerChunk) {
+    const chunkWords = actualWords.slice(i, i + wordsPerChunk);
     if (chunkWords.length > 0) {
       chunks.push({
-        text: chunkWords.map((w) => w.text).join(' '),
+        text: chunkWords.map((w) => w.text.trim()).join(' '),
         start: chunkWords[0].start,
         end: chunkWords[chunkWords.length - 1].end,
       });

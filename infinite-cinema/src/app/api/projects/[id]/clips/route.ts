@@ -9,6 +9,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { AddClipToProjectRequest } from '@/lib/types/projects';
+import { runFaceTrackingForClip } from '@/lib/processing/clip-face-tracking';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -86,6 +87,12 @@ export async function POST(
     if (clipError) {
       throw clipError;
     }
+
+    // Trigger face tracking asynchronously (don't await - fire and forget)
+    // This updates the clip with crop offsets in the background
+    runFaceTrackingForClip(clip.id, body.atom_id).catch((err) => {
+      console.error('[Face Tracking] Background analysis failed:', err);
+    });
 
     return NextResponse.json({
       success: true,

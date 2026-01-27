@@ -35,33 +35,54 @@ interface ExportOptions {
   outputPath: string;
   defaultCropOffsetX?: number;  // Default offset if clip doesn't have one
   defaultCropOffsetY?: number;
+  crf?: number;                 // Quality setting (18=high, 23=medium, 28=low)
 }
 
 /**
  * Download a video segment from S3 to local temp file
  */
 async function downloadFromS3(s3Key: string, localPath: string): Promise<void> {
+  console.log(`[Export S3] Downloading: ${s3Key} from bucket: ${BUCKET_NAME}`);
+
+  if (!BUCKET_NAME) {
+    throw new Error('AWS_S3_BUCKET environment variable not set');
+  }
+
   const command = new GetObjectCommand({
     Bucket: BUCKET_NAME,
     Key: s3Key,
   });
 
-  const response = await s3Client.send(command);
-  const writeStream = createWriteStream(localPath);
+  try {
+    const response = await s3Client.send(command);
+    const writeStream = createWriteStream(localPath);
 
-  if (!response.Body) {
-    throw new Error('No body in S3 response');
+    if (!response.Body) {
+      throw new Error('No body in S3 response');
+    }
+
+    // Cast Body to NodeJS.ReadableStream
+    const body = response.Body as NodeJS.ReadableStream;
+
+    return new Promise((resolve, reject) => {
+      body.pipe(writeStream);
+      body.on('error', (err) => {
+        console.error('[Export S3] Stream error:', err);
+        reject(err);
+      });
+      writeStream.on('finish', () => {
+        console.log(`[Export S3] Download complete: ${localPath}`);
+        resolve();
+      });
+      writeStream.on('error', (err) => {
+        console.error('[Export S3] Write error:', err);
+        reject(err);
+      });
+    });
+  } catch (error: any) {
+    console.error('[Export S3] Failed to download:', error.message);
+    throw new Error(`S3 download failed for ${s3Key}: ${error.message}`);
   }
-
-  // Cast Body to NodeJS.ReadableStream
-  const body = response.Body as NodeJS.ReadableStream;
-
-  return new Promise((resolve, reject) => {
-    body.pipe(writeStream);
-    body.on('error', reject);
-    writeStream.on('finish', resolve);
-    writeStream.on('error', reject);
-  });
 }
 
 /**
@@ -73,6 +94,8 @@ async function extractClipSegment(
   startTime: number,
   duration: number
 ): Promise<void> {
+  console.log(`[Export FFmpeg] Extracting segment: ${startTime}s for ${duration}s from ${inputPath}`);
+
   return new Promise((resolve, reject) => {
     const args = [
       '-i', inputPath,
@@ -91,10 +114,17 @@ async function extractClipSegment(
       stderr += data.toString();
     });
 
+    ffmpeg.on('error', (err) => {
+      console.error('[Export FFmpeg] Spawn error:', err);
+      reject(new Error(`FFmpeg failed to start: ${err.message}`));
+    });
+
     ffmpeg.on('close', (code) => {
       if (code !== 0) {
-        reject(new Error(`FFmpeg failed with code ${code}: ${stderr}`));
+        console.error('[Export FFmpeg] Extract failed:', stderr.slice(-500));
+        reject(new Error(`FFmpeg extract failed with code ${code}`));
       } else {
+        console.log(`[Export FFmpeg] Extracted to: ${outputPath}`);
         resolve();
       }
     });
@@ -203,6 +233,7 @@ async function generateSRTFile(clips: ClipSegment[], outputPath: string): Promis
  * @param captionStyle Caption style
  * @param srtPath Path to SRT file (if captions enabled)
  * @param cropOffsets Per-clip crop offsets for face-aware cropping
+ * @param crf Quality setting (lower = better, default 23)
  */
 async function concatenateClips(
   clipPaths: string[],
@@ -211,7 +242,8 @@ async function concatenateClips(
   captionMode: CaptionMode,
   captionStyle: CaptionStyle,
   srtPath?: string,
-  cropOffsets?: Array<{ x: number; y: number }>
+  cropOffsets?: Array<{ x: number; y: number }>,
+  crf: number = 23
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     let filterComplex = '';
@@ -224,7 +256,8 @@ async function concatenateClips(
       const aspectFilter = getAspectRatioFilter(aspectRatio, offset.x, offset.y);
 
       filterParts.push(`[${i}:v]${aspectFilter}[v${i}]`);
-      filterParts.push(`[${i}:a]anull[a${i}]`);
+      // Use aresample to handle potential audio format differences
+      filterParts.push(`[${i}:a]aresample=async=1:first_pts=0[a${i}]`);
     });
 
     const videoInputs = clipPaths.map((_, i) => `[v${i}]`).join('');
@@ -248,7 +281,7 @@ async function concatenateClips(
       '-map', '[aout]',
       '-c:v', 'libx264',
       '-preset', 'medium',
-      '-crf', '23',
+      '-crf', crf.toString(),
       '-c:a', 'aac',
       '-b:a', '128k',
       '-y',
@@ -269,10 +302,15 @@ async function concatenateClips(
       }
     });
 
+    ffmpeg.on('error', (err) => {
+      console.error('[FFmpeg Export] Spawn error:', err);
+      reject(new Error(`FFmpeg failed to start: ${err.message}`));
+    });
+
     ffmpeg.on('close', (code) => {
       if (code !== 0) {
-        console.error('[FFmpeg Export] Error:', stderr);
-        reject(new Error(`FFmpeg concatenation failed with code ${code}`));
+        console.error('[FFmpeg Export] Error (last 1000 chars):', stderr.slice(-1000));
+        reject(new Error(`FFmpeg concatenation failed with code ${code}: ${stderr.slice(-200)}`));
       } else {
         console.log('[FFmpeg Export] Success!');
         resolve();
@@ -293,7 +331,7 @@ async function concatenateClips(
  * 6. Clean up temp files
  */
 export async function exportProject(options: ExportOptions): Promise<void> {
-  const { clips, aspectRatio, captionMode, captionStyle, outputPath } = options;
+  const { clips, aspectRatio, captionMode, captionStyle, outputPath, crf = 23 } = options;
 
   // Ensure temp directory exists
   await fs.mkdir(TEMP_DIR, { recursive: true });
@@ -345,7 +383,7 @@ export async function exportProject(options: ExportOptions): Promise<void> {
     }));
 
     // Step 4: Concatenate all clips with aspect ratio, captions, and face-aware cropping
-    console.log('[Export] Concatenating clips...');
+    console.log(`[Export] Concatenating clips with CRF=${crf}...`);
     await concatenateClips(
       processedClipPaths,
       outputPath,
@@ -353,7 +391,8 @@ export async function exportProject(options: ExportOptions): Promise<void> {
       captionMode,
       captionStyle,
       srtPath,
-      cropOffsets
+      cropOffsets,
+      crf
     );
 
     console.log('[Export] Export complete:', outputPath);

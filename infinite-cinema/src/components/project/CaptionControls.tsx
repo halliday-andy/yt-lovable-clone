@@ -22,33 +22,33 @@ export function CaptionControls({
   compact = false,
 }: CaptionControlsProps) {
   if (compact) {
+    // Inline compact mode for toolbar placement
     return (
-      <div className="space-y-3">
-        {/* Caption Mode - Compact */}
-        <div className="space-y-2">
-          <Label className="text-xs text-zinc-400">Mode</Label>
+      <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-zinc-400">Captions:</span>
           <select
             value={mode}
             onChange={(e) => onModeChange(e.target.value as CaptionMode)}
-            className="w-full px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded text-white"
+            className="px-2 py-1 text-xs bg-zinc-800 border border-zinc-700 rounded text-white min-w-[100px]"
           >
-            <option value="none">None</option>
-            <option value="preview">Preview Only</option>
-            <option value="burned">Burn Into Video</option>
+            <option value="none">Off</option>
+            <option value="preview">Preview</option>
+            <option value="burned">Burn In</option>
           </select>
         </div>
 
-        {/* Caption Style - Compact (only show if captions enabled) */}
+        {/* Caption Style - only show if captions enabled */}
         {mode !== 'none' && (
-          <div className="space-y-2">
-            <Label className="text-xs text-zinc-400">Style</Label>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-zinc-400">Style:</span>
             <select
               value={style}
               onChange={(e) => onStyleChange(e.target.value as CaptionStyle)}
-              className="w-full px-2 py-1.5 text-sm bg-zinc-800 border border-zinc-700 rounded text-white"
+              className="px-2 py-1 text-xs bg-zinc-800 border border-zinc-700 rounded text-white min-w-[90px]"
             >
-              <option value="clean">Clean (YouTube)</option>
-              <option value="bold">Bold (TikTok)</option>
+              <option value="clean">Clean</option>
+              <option value="bold">Bold</option>
               <option value="minimal">Minimal</option>
             </select>
           </div>

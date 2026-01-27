@@ -6,6 +6,10 @@ import { promises as fs } from 'fs';
 import type { AspectRatio } from '@/lib/types/projects';
 import type { CaptionMode, CaptionStyle } from '@/components/project/CaptionControls';
 
+// Extend timeout for video export (10 minutes) - needed for long video processing
+// Note: Vercel has a 60s limit for hobby, 300s for pro. For local dev, this is unlimited.
+export const maxDuration = 600;
+
 // Helper to convert local file path to download URL
 function getDownloadUrl(filePath: string): string {
   const filename = basename(filePath);
@@ -17,7 +21,15 @@ interface ExportRequest {
   caption_mode?: CaptionMode;
   caption_style?: CaptionStyle;
   export_all_formats?: boolean;
+  quality?: 'high' | 'medium' | 'low';
 }
+
+// Quality preset CRF values (lower = better quality, larger file)
+const QUALITY_CRF: Record<string, number> = {
+  high: 18,
+  medium: 23,
+  low: 28,
+};
 
 export async function POST(
   request: NextRequest,
@@ -39,6 +51,10 @@ export async function POST(
     const captionMode = body.caption_mode || 'none';
     const captionStyle = body.caption_style || 'clean';
     const exportAllFormats = body.export_all_formats || false;
+    const quality = body.quality || 'medium';
+    const crf = QUALITY_CRF[quality] || 23;
+
+    console.log('[Export API] Request:', { aspectRatio, captionMode, captionStyle, exportAllFormats, quality, crf });
 
     // Fetch project with clips (including crop offsets for face-aware cropping)
     const { data: project, error: projectError } = await supabase
@@ -81,6 +97,21 @@ export async function POST(
       return NextResponse.json({ error: 'No clips in project' }, { status: 400 });
     }
 
+    // Validate all clips have S3 keys
+    const clipsWithMissingKeys = sortedClips.filter(
+      (clip: any) => !clip.atom?.video?.s3_master_key
+    );
+    if (clipsWithMissingKeys.length > 0) {
+      console.error('[Export API] Clips missing S3 keys:', clipsWithMissingKeys.map((c: any) => c.id));
+      return NextResponse.json(
+        {
+          error: 'Some clips have missing video files',
+          details: `${clipsWithMissingKeys.length} clip(s) don't have associated video files in storage`,
+        },
+        { status: 400 }
+      );
+    }
+
     // Convert to ClipSegment format (including face-aware crop offsets)
     const clipSegments = sortedClips.map((clip: any) => ({
       s3_key: clip.atom.video.s3_master_key,
@@ -92,6 +123,8 @@ export async function POST(
       crop_offset_x: clip.crop_offset_x ?? 0,
       crop_offset_y: clip.crop_offset_y ?? 0,
     }));
+
+    console.log('[Export API] Clip segments:', JSON.stringify(clipSegments, null, 2));
 
     // Create output directory
     const outputDir = join(process.cwd(), 'tmp', 'exports', user.id);
@@ -138,13 +171,14 @@ export async function POST(
       // Single format export
       const outputPath = join(outputDir, `${sanitizedName}_${aspectRatio.replace(':', 'x')}_${timestamp}.mp4`);
 
-      console.log('[Export API] Starting export:', aspectRatio);
+      console.log('[Export API] Starting export:', aspectRatio, 'crf:', crf);
       await exportProject({
         clips: clipSegments,
         aspectRatio,
         captionMode,
         captionStyle,
         outputPath,
+        crf,
       });
 
       // Return download URL
